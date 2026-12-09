@@ -1,4 +1,4 @@
--- Herbwise: herb farming loops for WoW Forever, handed to Shortest Path Forever to walk. /hr is short for /herbwise.
+-- Herbwise: herb farming loops for WoW Forever, handed to Shortest Path Forever to walk. /hw and /hr are short for /herbwise.
 --   /hr                 the loop for the zone you're in (opens the window where there's none)
 --   /hr <zone|herb|item> a zone's loop, the best loop for a herb, or the loops for a crafted item
 --   /hr ui, /hr track   the window and the crafting tracker (UI.lua, Tracker.lua)
@@ -211,7 +211,8 @@ ns.OWNER, ns.Print, ns.Start, ns.StartHerb, ns.StartItem, ns.ItemPick = OWNER, P
 ns.HERBS, ns.ITEMS = HERBS, ITEMS
 
 SLASH_HERBWISE1 = "/herbwise"
-SLASH_HERBWISE2 = "/hr"
+SLASH_HERBWISE2 = "/hw"
+SLASH_HERBWISE3 = "/hr"
 SlashCmdList.HERBWISE = function(msg)
 	msg = (msg or ""):lower():match("^%s*(.-)%s*$")
 	if msg == "next" or msg == "skip" then

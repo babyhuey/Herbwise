@@ -38,7 +38,7 @@ what's still left to gather, and remembers where you put it. Click it for the fu
 
 ## Commands
 
-`/hr` is short for `/herbwise`.
+`/hw` and `/hr` are both short for `/herbwise`.
 
 | Command | What it does |
 | --- | --- |
