@@ -11,6 +11,23 @@ local function Print(text)
 	DEFAULT_CHAT_FRAME:AddMessage("|cff4fd1c5Herbwise|r " .. text)
 end
 
+-- Shortest Path Forever walks the loops. Herbwise loads without it (the tracker still works) and says what's missing.
+local SPF_URL = "curseforge.com/wow/addons/shortest-path-forever"
+ns.SPF_MISSING = "Loops need Shortest Path Forever to walk them. Get it at " .. SPF_URL .. ". The tracker works without it."
+
+function ns.SPF()
+	local api = ShortestPathForever and ShortestPathForever.API
+	return api and api.NavigateRoute and api or nil
+end
+
+local notice = CreateFrame("Frame")
+notice:RegisterEvent("PLAYER_LOGIN")
+notice:SetScript("OnEvent", function()
+	if not ns.SPF() then
+		Print(ns.SPF_MISSING)
+	end
+end)
+
 local function Start(key)
 	local route = ns.ROUTES[key]
 	if not route then
@@ -24,9 +41,9 @@ local function Start(key)
 		Print("unknown route. Try: " .. table.concat(names, ", "))
 		return
 	end
-	local api = ShortestPathForever and ShortestPathForever.API
-	if not (api and api.NavigateRoute) then
-		Print("Shortest Path Forever isn't loaded.")
+	local api = ns.SPF()
+	if not api then
+		Print(ns.SPF_MISSING)
 		return
 	end
 	-- Begin at the stop nearest the player, keeping the loop's order.
@@ -48,7 +65,9 @@ local function Start(key)
 		local s = route.stops[i]
 		stops[#stops + 1] = { map = route.map, x = s[1], y = s[2], title = ("%d. %s"):format(i, s[3]) }
 	end
-	local ok = api.NavigateRoute(OWNER, stops, { loop = true, tourLine = true, policy = "walking" })
+	-- Normal travel, not "walking": walking turns off flights, boats and teleports for the whole journey, including
+	-- getting to the zone. Stops are only a few hundred yards apart, so legs inside the loop are walked anyway.
+	local ok = api.NavigateRoute(OWNER, stops, { loop = true, tourLine = true })
 	if ok then
 		ns.current, ns.currentKey = route.name, key
 		Print(("%s: %d stops, starting at stop %d. /hr stop to end."):format(route.name, n, first))
@@ -177,8 +196,12 @@ function Herbwise_NextStop()
 		end
 		return
 	end
-	local api = ShortestPathForever and ShortestPathForever.API
-	local stop = api and api.CurrentStop and api.CurrentStop(OWNER)
+	local api = ns.SPF()
+	if not api then
+		Print(ns.SPF_MISSING)
+		return
+	end
+	local stop = api.CurrentStop and api.CurrentStop(OWNER)
 	if type(stop) ~= "number" then
 		Print("no herb loop running. /hr starts one.")
 		return

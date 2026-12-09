@@ -155,7 +155,8 @@ local function Build()
 				local route = current and ns.ROUTES[current]
 				chip:SetActive(route and route.herbs and route.herbs[herb] and true or false)
 				if left[herb] then
-					chip:SetNote(left[herb] == 0 and "done" or (left[herb] .. " left"), left[herb] == 0 and C.good or C.warn)
+					local m = left[herb]
+				chip:SetNote(("%d/%d"):format(m.have, m.need), m.left == 0 and C.good or C.warn)
 				else
 					chip:SetNote(ZoneLabel(ns.ROUTES[ns.HERBS[herb][1]]))
 				end
@@ -234,7 +235,13 @@ local function Build()
 			ns.current, ns.currentKey = nil, nil
 		end
 		dot:SetColorTexture(unpack(running and C.accent or C.edge))
-		status:SetText(running and ("|cff4fd1c5" .. (ns.current or "Herb loop") .. "|r") or "|cff9a9ea8No route running. Pick an item, herb or zone below.|r")
+		if running then
+			status:SetText("|cff4fd1c5" .. (ns.current or "Herb loop") .. "|r")
+		elseif not ns.SPF() then
+			status:SetText("|cffffc84dInstall Shortest Path Forever to walk loops.|r |cff9a9ea8The tracker works without it.|r")
+		else
+			status:SetText("|cff9a9ea8No route running. Pick an item, herb or zone below.|r")
+		end
 		nextStop:SetEnabled(running)
 		stop:SetEnabled(running)
 
@@ -242,9 +249,9 @@ local function Build()
 		local herbLeft, parts = {}, {}
 		for _, m in ipairs(mats) do
 			if m.herb then
-				herbLeft[m.name] = m.left
+				herbLeft[m.name] = m
 				if m.left > 0 then
-					parts[#parts + 1] = ("%d %s"):format(m.left, m.name)
+					parts[#parts + 1] = ("%s %d/%d"):format(m.name, m.have, m.need)
 				end
 			end
 		end
@@ -253,7 +260,7 @@ local function Build()
 		elseif #parts == 0 then
 			left:SetText("|cff5cd673All herbs gathered.|r")
 		else
-			left:SetText("Left: " .. table.concat(parts, ", "))
+			left:SetText("Still gathering: " .. table.concat(parts, ", "))
 		end
 
 		local targets = HerbwiseDB and HerbwiseDB.targets or {}

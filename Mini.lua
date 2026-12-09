@@ -1,5 +1,5 @@
 -- The mini tracker: a small window that stays up while you farm, showing the loop you're on and what's still
--- left to gather for your tracker goals. It remembers whether it's open and where you put it.
+-- left to gather for your tracker goals. Counts read "have / need". It remembers whether it's open and where you put it.
 -- /hr mini (or the button in the tracker / a key binding) shows or hides it. Drag to move; click it for the full tracker.
 local _, ns = ...
 local S = ns.Style
@@ -94,7 +94,7 @@ local function Build()
 			local name = ns.current or "Herb loop"
 			loop:SetText("|cff4fd1c5>|r " .. (name:match("^(.-):") or name))
 		else
-			loop:SetText("|cff9a9ea8No loop running|r")
+			loop:SetText(ns.SPF() and "|cff9a9ea8No loop running|r" or "|cffffc84dLoops need Shortest Path Forever|r")
 		end
 
 		local craftsLeft, mats = ns.TrackerTotals()
@@ -135,15 +135,15 @@ local function Build()
 			local done = m.left == 0
 			if done then
 				r.name:SetTextColor(C.good[1], C.good[2], C.good[3])
-				r.count:SetText("done")
+				r.count:SetText(("%d / %d"):format(m.have, m.need))
 				r.count:SetTextColor(C.good[1], C.good[2], C.good[3])
 			elseif m.herb then
 				r.name:SetTextColor(1, 1, 1)
-				r.count:SetText(("%d |cff9a9ea8/ %d|r"):format(m.left, m.need))
+				r.count:SetText(("%d |cff9a9ea8/ %d|r"):format(m.have, m.need))
 				r.count:SetTextColor(C.warn[1], C.warn[2], C.warn[3])
 			else
 				r.name:SetTextColor(0.7, 0.7, 0.7)
-				r.count:SetText(m.left)
+				r.count:SetText(("%d / %d"):format(m.have, m.need))
 				r.count:SetTextColor(0.7, 0.7, 0.7)
 			end
 			r.icon:Show()
