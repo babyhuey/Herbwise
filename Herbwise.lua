@@ -131,7 +131,7 @@ end
 
 -- Crafted item -> its farming loops (the bulk herb's first), from Mastercraft's Forever recipes.
 local ITEMS = {
-	["Flask of Distilled Wisdom"] = { loops = { "ws_icecap", "epl_flask" }, need = "30 Dreamfoil, 10 Icecap, 1 Black Lotus" },
+	["Flask of Distilled Wisdom"] = { loops = { "ws_icecap", "epl_flask", "bs_flask" }, need = "30 Dreamfoil, 10 Icecap, 1 Black Lotus" },
 	["Greater Cleric's Elixir"] = { loops = { "wpl_tears", "az_lotus" }, need = "3 Arthas' Tears, 1 Purple Lotus" },
 	["Greater Mageblood Elixir"] = { loops = { "swamp", "wpl_tears" }, need = "3 Blindweed, 2 Arthas' Tears" },
 	["Elixir of the Whale"] = { loops = { "fel_whale" }, need = "3 Dreamfoil, 1 Gromsblood" },

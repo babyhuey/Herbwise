@@ -32,6 +32,10 @@ Crafted items get their own shorter loops that only visit the herbs that item ne
 Greater Cleric's Elixir, Greater Mageblood Elixir, Elixir of the Whale, Major Mana Potion, Major Mender's Potion,
 Greater Fire Protection Potion, Sage's Tea, Lesser Mana Oil and Greater Mana Potion.
 
+Items whose herbs grow in different zones have more than one loop. Flask of Distilled Wisdom, for example, has
+Winterspring (Icecap and Black Lotus), Eastern Plaguelands and Burning Steppes (Dreamfoil and Black Lotus). In the
+window, left-click starts the loop for the zone you're in (or the first one) and right-click steps through the others.
+
 ## Crafting tracker
 
 Set how many of each item you want to make. The tracker adds up every material those crafts need, counts what's in

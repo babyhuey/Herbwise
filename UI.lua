@@ -104,9 +104,16 @@ local function Build()
 			onClick = function(mouse)
 				local pick = ns.ItemPick(name)
 				if mouse == "RightButton" and #item.loops > 1 then
+					-- Step through the item's loops: the one after the loop running now, else the one after the default.
+					local from = pick
 					for _, key in ipairs(item.loops) do
-						if key ~= pick then
-							pick = key
+						if key == ns.currentKey then
+							from = key
+						end
+					end
+					for i, key in ipairs(item.loops) do
+						if key == from then
+							pick = item.loops[i % #item.loops + 1]
 							break
 						end
 					end
@@ -120,7 +127,7 @@ local function Build()
 					lines[#lines + 1] = ("|cff4fd1c5%s|r  %d stops"):format(r.name, #r.stops)
 				end
 				if #item.loops > 1 then
-					lines[#lines + 1] = "|cffffd100Left-click|r the loop for your zone, or the main herb's. |cffffd100Right-click|r the other one."
+					lines[#lines + 1] = "|cffffd100Left-click|r the loop for your zone, or the first one. |cffffd100Right-click|r steps through the others."
 				end
 				return lines
 			end,

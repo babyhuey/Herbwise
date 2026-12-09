@@ -562,4 +562,35 @@ ns.ROUTES = {
 			{ 0.7564, 0.3800, "Herb area" }, -- 27
 		},
 	},
+	bs_flask = {
+		-- Map size measured from its two flight masters (Morgan's Vigil, Flame Crest), rounded up.
+		name = "Burning Steppes: Dreamfoil & Black Lotus",
+		map = 1428,
+		item = true, -- made for one crafted item: /hr <item>, not zone or herb lookups
+		herbs = { ["Dreamfoil"] = 58, ["Black Lotus"] = 34 },
+		stops = {
+			{ 0.9210, 0.5320, "Herb area" }, -- 1
+			{ 0.8510, 0.5200, "Herb area" }, -- 2
+			{ 0.8250, 0.3420, "Herb area" }, -- 3
+			{ 0.6650, 0.4000, "Herb area" }, -- 4
+			{ 0.5515, 0.2914, "Herb area" }, -- 5
+			{ 0.5692, 0.4123, "Herb area" }, -- 6
+			{ 0.4753, 0.4204, "Herb area" }, -- 7
+			{ 0.4310, 0.3450, "Herb area" }, -- 8
+			{ 0.3140, 0.6170, "Herb area" }, -- 9
+			{ 0.2640, 0.5920, "Herb area" }, -- 10
+			{ 0.1510, 0.3030, "Herb area" }, -- 11
+			{ 0.1320, 0.3080, "Herb area" }, -- 12
+			{ 0.2510, 0.6250, "Herb area" }, -- 13
+			{ 0.2379, 0.6945, "Herb area" }, -- 14
+			{ 0.3190, 0.6940, "Herb area" }, -- 15
+			{ 0.4333, 0.5291, "Herb area" }, -- 16
+			{ 0.5100, 0.6190, "Herb area" }, -- 17
+			{ 0.5740, 0.6150, "Herb area" }, -- 18
+			{ 0.5630, 0.5370, "Herb area" }, -- 19
+			{ 0.6370, 0.6080, "Herb area" }, -- 20
+			{ 0.6314, 0.5132, "Herb area" }, -- 21
+			{ 0.7640, 0.4750, "Herb area" }, -- 22
+		},
+	},
 }
