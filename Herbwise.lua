@@ -4,6 +4,7 @@
 --   /hr ui, /hr track   the window and the crafting tracker (UI.lua, Tracker.lua)
 --   /hr mini            the small tracker that stays up while you farm (Mini.lua)
 --   /hr next, /hr stop  skip to the next stop (also a key binding), end the loop
+--   /hr resume          pick the last loop back up at the stop you were heading to
 local _, ns = ...
 local OWNER = "Herbwise"
 
@@ -28,7 +29,8 @@ notice:SetScript("OnEvent", function()
 	end
 end)
 
-local function Start(key)
+-- startAt: the stop to begin at (resuming); otherwise the one nearest you.
+local function Start(key, startAt)
 	local route = ns.ROUTES[key]
 	if not route then
 		local names = {}
@@ -48,8 +50,10 @@ local function Start(key)
 	end
 	-- Begin at the stop nearest the player, keeping the loop's order.
 	local first = 1
-	local pos = C_Map.GetPlayerMapPosition(route.map, "player")
-	if pos then
+	local pos = not startAt and C_Map.GetPlayerMapPosition(route.map, "player")
+	if startAt and route.stops[startAt] then
+		first = startAt
+	elseif pos then
 		local px, py = pos:GetXY()
 		local best
 		for i, s in ipairs(route.stops) do
@@ -70,9 +74,49 @@ local function Start(key)
 	local ok = api.NavigateRoute(OWNER, stops, { loop = true, tourLine = true })
 	if ok then
 		ns.current, ns.currentKey = route.name, key
-		Print(("%s: %d stops, starting at stop %d. /hr stop to end."):format(route.name, n, first))
+		ns.run = { key = key, first = first, n = n }
+		ns.SaveProgress(first)
+		Print(("%s: %d stops, starting at stop %d. /hw stop to end."):format(route.name, n, first))
 	else
 		Print("Shortest Path Forever refused the route (in combat, still loading, or its Journey feature is off).")
+	end
+end
+
+-- Where you are on the loop, so /hw resume can pick it back up after Shortest Path is sent somewhere else (a
+-- shift-click on the map replaces the loop). Kept in HerbwiseDB.resume, so it survives a reload or relog.
+function ns.SaveProgress(stop)
+	HerbwiseDB = HerbwiseDB or {}
+	if ns.run then
+		HerbwiseDB.resume = { key = ns.run.key, stop = stop }
+	end
+end
+
+local tracker = CreateFrame("Frame")
+local since = 0
+tracker:SetScript("OnUpdate", function(_, dt)
+	since = since + dt
+	if since < 1 or not ns.run then
+		return
+	end
+	since = 0
+	local api = ns.SPF()
+	local index = api and api.CurrentStop and api.CurrentStop(OWNER)
+	if type(index) == "number" then
+		-- CurrentStop counts along the rotated list Start handed over; map it back to the loop's own numbering.
+		local run = ns.run
+		ns.SaveProgress((run.first - 1 + index - 1) % run.n + 1)
+	end
+end)
+
+function ns.Resume()
+	local saved = HerbwiseDB and HerbwiseDB.resume
+	local api = ns.SPF()
+	if api and api.CurrentStop and type(api.CurrentStop(OWNER)) == "number" then
+		Print("a loop is already running.")
+	elseif not (saved and ns.ROUTES[saved.key]) then
+		Print("nothing to resume yet. Start a loop with /hw.")
+	else
+		Start(saved.key, saved.stop)
 	end
 end
 
@@ -228,6 +272,7 @@ BINDING_NAME_HERBWISE_NEXT = "Skip to the next herb stop"
 BINDING_NAME_HERBWISE_WINDOW = "Show or hide the Herbwise window"
 BINDING_NAME_HERBWISE_TRACKER = "Show or hide the crafting tracker"
 BINDING_NAME_HERBWISE_MINI = "Show or hide the mini tracker"
+BINDING_NAME_HERBWISE_RESUME = "Resume the last herb loop"
 
 -- For UI.lua.
 ns.OWNER, ns.Print, ns.Start, ns.StartHerb, ns.StartItem, ns.ItemPick = OWNER, Print, Start, StartHerb, StartItem, ItemPick
@@ -242,6 +287,36 @@ SlashCmdList.HERBWISE = function(msg)
 		Herbwise_NextStop()
 	elseif msg == "mini" then
 		Herbwise_ToggleMini()
+	elseif msg == "resume" or msg == "continue" or msg == "back" then
+		ns.Resume()
+	elseif msg == "mark" or msg == "marks" or msg == "unmark" then
+		-- Note a spot a loop sends you to that's hard to reach (a herb up a cliff, say), so the loops can be
+		-- rebuilt without it. Saved in HerbwiseDB.marks; "/hw marks" lists them, "/hw unmark" removes the last.
+		HerbwiseDB = HerbwiseDB or {}
+		HerbwiseDB.marks = HerbwiseDB.marks or {}
+		local marks = HerbwiseDB.marks
+		if msg == "marks" then
+			Print(#marks == 0 and "no marked spots." or ("%d marked spots:"):format(#marks))
+			for i, m in ipairs(marks) do
+				Print(("%d. %s %.1f, %.1f"):format(i, m.zone or "?", m.x * 100, m.y * 100))
+			end
+			return
+		elseif msg == "unmark" then
+			local m = table.remove(marks)
+			Print(m and ("removed the mark at %s %.1f, %.1f."):format(m.zone or "?", m.x * 100, m.y * 100) or "no marked spots.")
+			return
+		end
+		local map = C_Map.GetBestMapForUnit("player")
+		local pos = map and C_Map.GetPlayerMapPosition(map, "player")
+		if not pos then
+			Print("can't read your position here.")
+			return
+		end
+		local x, y = pos:GetXY()
+		local info = C_Map.GetMapInfo(map)
+		local zone = info and info.name or tostring(map)
+		marks[#marks + 1] = { map = map, x = x, y = y, zone = zone, at = time() }
+		Print(("marked %s %.1f, %.1f as hard to reach (%d marked). /hw marks lists them, /hw unmark removes the last."):format(zone, x * 100, y * 100, #marks))
 	elseif msg == "track" or msg == "tracker" or msg == "need" then
 		Herbwise_ToggleTracker()
 	elseif msg == "ui" or msg == "menu" or msg == "show" then

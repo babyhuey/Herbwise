@@ -94,7 +94,14 @@ local function Build()
 			local name = ns.current or "Herb loop"
 			loop:SetText("|cff4fd1c5>|r " .. (name:match("^(.-):") or name))
 		else
-			loop:SetText(ns.SPF() and "|cff9a9ea8No loop running|r" or "|cffffc84dLoops need Shortest Path Forever|r")
+			local saved = HerbwiseDB and HerbwiseDB.resume and ns.ROUTES[HerbwiseDB.resume.key]
+			if not ns.SPF() then
+				loop:SetText("|cffffc84dLoops need Shortest Path Forever|r")
+			elseif saved then
+				loop:SetText("|cff9a9ea8Paused: " .. (saved.name:match("^(.-):") or saved.name) .. " · /hw resume|r")
+			else
+				loop:SetText("|cff9a9ea8No loop running|r")
+			end
 		end
 
 		local craftsLeft, mats = ns.TrackerTotals()

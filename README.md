@@ -56,6 +56,8 @@ what's still left to gather, and remembers where you put it. Click it for the fu
 | `/hr <item>` | Start the loop for a crafted item, e.g. `/hr whale` |
 | `/hr next` | Skip to the next stop. In combat it skips once the fight ends |
 | `/hr stop` | End the loop |
+| `/hr mark` | Save where you're standing as hard to reach (a herb up a cliff), so the loops can be fixed. `/hr marks` lists them |
+| `/hr resume` | Pick the last loop back up at the stop you were heading to, e.g. after shift-clicking a herb on the map |
 
 Key bindings for the window, the tracker and skipping a stop are under Key Bindings → AddOns.
 

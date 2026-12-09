@@ -195,6 +195,7 @@ function S.Button(parent, text, width, onClick, color)
 	local fs = S.Text(b, "GameFontNormalSmall", color or { 1, 1, 1 })
 	fs:SetPoint("CENTER")
 	fs:SetText(text)
+	b.text = fs
 	local hl = b:CreateTexture(nil, "HIGHLIGHT")
 	hl:SetAllPoints()
 	hl:SetColorTexture(1, 1, 1, 0.08)

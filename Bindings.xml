@@ -11,4 +11,7 @@
 	<Binding name="HERBWISE_MINI" category="ADDONS">
 		Herbwise_ToggleMini()
 	</Binding>
+	<Binding name="HERBWISE_RESUME" category="ADDONS">
+		SlashCmdList.HERBWISE("resume")
+	</Binding>
 </Bindings>

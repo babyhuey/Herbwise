@@ -56,8 +56,15 @@ local function Build()
 		f.Refresh()
 	end)
 	stop:SetPoint("RIGHT", -6, 0)
-	local nextStop = S.Button(strip, "Next stop", 100, function()
-		Herbwise_NextStop()
+	-- Next stop while a loop runs; Resume when it doesn't and there's one to pick back up.
+	local nextStop
+	nextStop = S.Button(strip, "Next stop", 100, function()
+		if nextStop.resume then
+			ns.Resume()
+			f.Refresh()
+		else
+			Herbwise_NextStop()
+		end
 	end, C.accent)
 	nextStop:SetPoint("RIGHT", stop, "LEFT", -6, 0)
 
@@ -242,7 +249,10 @@ local function Build()
 		else
 			status:SetText("|cff9a9ea8No route running. Pick an item, herb or zone below.|r")
 		end
-		nextStop:SetEnabled(running)
+		local saved = HerbwiseDB and HerbwiseDB.resume
+		nextStop.resume = not running and saved and ns.ROUTES[saved.key] and true or false
+		nextStop.text:SetText(nextStop.resume and "Resume" or "Next stop")
+		nextStop:SetEnabled(running or nextStop.resume)
 		stop:SetEnabled(running)
 
 		local crafts, mats = ns.TrackerTotals()
