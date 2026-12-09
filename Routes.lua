@@ -2,7 +2,8 @@
 -- https://github.com/Questie/QuestieDB). Stops are areas, not single herbs: every spawn on a loop lies within
 -- about 80 yards of the straight line between two stops, so it shows on the minimap as you pass. Areas that add only
 -- one or two herbs, or cost too much detour per herb, are left out: 60 yards where that still passes most spawns, 150
--- in sparser loops (Tanaris, the Dreamfoil, Mender's, Icecap and Silversage item loops). Black Lotus counts as ten herbs.
+-- in sparser loops (Tanaris, the Dreamfoil, Mender's and Silversage item loops). Black Lotus is never left out: each
+-- one is a stop of its own and the route passes within 50 yards of it.
 -- herbs = how many spawn points of each herb the loop passes. item = true marks a loop made for one crafted item.
 local _, ns = ...
 ns.ROUTES = {
@@ -103,16 +104,15 @@ ns.ROUTES = {
 		map = 2482,
 		herbs = { ["Demonsage"] = 74, ["Marefoil"] = 30, ["Dreamfoil"] = 13, ["Mountain Silversage"] = 12, ["Black Lotus"] = 3 },
 		stops = {
-			{ 0.4645, 0.7185, "Herb area" }, -- 1
+			{ 0.4420, 0.6722, "Herb area" }, -- 1
 			{ 0.6360, 0.7040, "Herb area" }, -- 2
 			{ 0.6298, 0.2773, "Herb area" }, -- 3
-			{ 0.5796, 0.2810, "Herb area" }, -- 4
-			{ 0.5510, 0.5760, "Herb area" }, -- 5
-			{ 0.5423, 0.4745, "Herb area" }, -- 6
-			{ 0.2208, 0.4510, "Herb area" }, -- 7
-			{ 0.2359, 0.5469, "Herb area" }, -- 8
-			{ 0.4166, 0.7331, "Herb area" }, -- 9
-			{ 0.4500, 0.8758, "Herb area" }, -- 10
+			{ 0.5300, 0.5690, "Herb area" }, -- 4
+			{ 0.5423, 0.4745, "Herb area" }, -- 5
+			{ 0.2233, 0.4689, "Herb area" }, -- 6
+			{ 0.2360, 0.5340, "Herb area" }, -- 7
+			{ 0.4166, 0.7331, "Herb area" }, -- 8
+			{ 0.4500, 0.8758, "Herb area" }, -- 9
 		},
 	},
 	winterspring = {
@@ -120,43 +120,44 @@ ns.ROUTES = {
 		map = 1452,
 		herbs = { ["Icecap"] = 188, ["Mountain Silversage"] = 105, ["Black Lotus"] = 31 },
 		stops = {
-			{ 0.6769, 0.4054, "Herb area" }, -- 1
-			{ 0.6986, 0.3639, "Herb area" }, -- 2
-			{ 0.6060, 0.2990, "Herb area" }, -- 3
-			{ 0.5605, 0.2547, "Herb area" }, -- 4
-			{ 0.6359, 0.2479, "Herb area" }, -- 5
+			{ 0.6740, 0.4140, "Herb area" }, -- 1
+			{ 0.6741, 0.3854, "Herb area" }, -- 2
+			{ 0.6986, 0.3639, "Herb area" }, -- 3
+			{ 0.6060, 0.2990, "Herb area" }, -- 4
+			{ 0.6340, 0.2110, "Herb area" }, -- 5
 			{ 0.6300, 0.1770, "Herb area" }, -- 6
 			{ 0.5710, 0.1628, "Herb area" }, -- 7
 			{ 0.5480, 0.1060, "Herb area" }, -- 8
 			{ 0.4936, 0.0734, "Herb area" }, -- 9
 			{ 0.4923, 0.1840, "Herb area" }, -- 10
-			{ 0.5247, 0.2685, "Herb area" }, -- 11
+			{ 0.5280, 0.2760, "Herb area" }, -- 11
 			{ 0.4750, 0.3550, "Herb area" }, -- 12
-			{ 0.3106, 0.3554, "Herb area" }, -- 13
-			{ 0.2905, 0.4017, "Herb area" }, -- 14
-			{ 0.2939, 0.4684, "Herb area" }, -- 15
-			{ 0.4110, 0.4341, "Herb area" }, -- 16
-			{ 0.4462, 0.4617, "Herb area" }, -- 17
-			{ 0.4810, 0.4328, "Herb area" }, -- 18
-			{ 0.5810, 0.5311, "Herb area" }, -- 19
-			{ 0.6009, 0.5488, "Herb area" }, -- 20
-			{ 0.5913, 0.6125, "Herb area" }, -- 21
-			{ 0.6282, 0.6185, "Herb area" }, -- 22
-			{ 0.6312, 0.7036, "Herb area" }, -- 23
-			{ 0.6073, 0.6582, "Herb area" }, -- 24
-			{ 0.5780, 0.6930, "Herb area" }, -- 25
-			{ 0.5999, 0.7277, "Herb area" }, -- 26
-			{ 0.6483, 0.7238, "Herb area" }, -- 27
-			{ 0.6510, 0.6430, "Herb area" }, -- 28
-			{ 0.6810, 0.5300, "Herb area" }, -- 29
-			{ 0.6719, 0.4577, "Herb area" }, -- 30
-			{ 0.6474, 0.5021, "Herb area" }, -- 31
-			{ 0.5491, 0.4717, "Herb area" }, -- 32
-			{ 0.5044, 0.4178, "Herb area" }, -- 33
-			{ 0.5371, 0.4203, "Herb area" }, -- 34
-			{ 0.5609, 0.4359, "Herb area" }, -- 35
-			{ 0.5815, 0.4266, "Herb area" }, -- 36
-			{ 0.5443, 0.3039, "Herb area" }, -- 37
+			{ 0.3070, 0.3550, "Herb area" }, -- 13
+			{ 0.2939, 0.4684, "Herb area" }, -- 14
+			{ 0.4362, 0.3759, "Herb area" }, -- 15
+			{ 0.3846, 0.4438, "Herb area" }, -- 16
+			{ 0.4139, 0.4540, "Herb area" }, -- 17
+			{ 0.6009, 0.5488, "Herb area" }, -- 18
+			{ 0.5910, 0.6010, "Herb area" }, -- 19
+			{ 0.6510, 0.6430, "Herb area" }, -- 20
+			{ 0.6440, 0.6930, "Herb area" }, -- 21
+			{ 0.6073, 0.6582, "Herb area" }, -- 22
+			{ 0.5780, 0.6930, "Herb area" }, -- 23
+			{ 0.5940, 0.7420, "Herb area" }, -- 24
+			{ 0.6100, 0.7109, "Herb area" }, -- 25
+			{ 0.6400, 0.7380, "Herb area" }, -- 26
+			{ 0.6810, 0.5300, "Herb area" }, -- 27
+			{ 0.6719, 0.4577, "Herb area" }, -- 28
+			{ 0.6474, 0.5021, "Herb area" }, -- 29
+			{ 0.6016, 0.4775, "Herb area" }, -- 30
+			{ 0.5880, 0.5300, "Herb area" }, -- 31
+			{ 0.5760, 0.4950, "Herb area" }, -- 32
+			{ 0.5185, 0.4679, "Herb area" }, -- 33
+			{ 0.5044, 0.4178, "Herb area" }, -- 34
+			{ 0.5185, 0.3789, "Herb area" }, -- 35
+			{ 0.5431, 0.4441, "Herb area" }, -- 36
+			{ 0.5815, 0.4266, "Herb area" }, -- 37
+			{ 0.5443, 0.3039, "Herb area" }, -- 38
 		},
 	},
 	eplaguelands = {
@@ -164,36 +165,40 @@ ns.ROUTES = {
 		map = 1423,
 		herbs = { ["Dreamfoil"] = 96, ["Sungrass"] = 46, ["Arthas' Tears"] = 37, ["Black Lotus"] = 25, ["Mountain Silversage"] = 22 },
 		stops = {
-			{ 0.7638, 0.7002, "Herb area" }, -- 1
-			{ 0.5831, 0.6945, "Herb area" }, -- 2
-			{ 0.5207, 0.5709, "Herb area" }, -- 3
-			{ 0.4205, 0.7128, "Herb area" }, -- 4
-			{ 0.3983, 0.6554, "Herb area" }, -- 5
-			{ 0.3832, 0.7166, "Herb area" }, -- 6
-			{ 0.2319, 0.7285, "Herb area" }, -- 7
-			{ 0.2584, 0.5963, "Herb area" }, -- 8
-			{ 0.3084, 0.6374, "Herb area" }, -- 9
-			{ 0.3245, 0.4286, "Herb area" }, -- 10
-			{ 0.2847, 0.3227, "Herb area" }, -- 11
-			{ 0.1455, 0.2601, "Herb area" }, -- 12
-			{ 0.3414, 0.1348, "Herb area" }, -- 13
-			{ 0.3335, 0.2693, "Herb area" }, -- 14
-			{ 0.3992, 0.2702, "Herb area" }, -- 15
-			{ 0.4284, 0.1924, "Herb area" }, -- 16
-			{ 0.5520, 0.1685, "Herb area" }, -- 17
-			{ 0.6206, 0.2395, "Herb area" }, -- 18
-			{ 0.6354, 0.3119, "Herb area" }, -- 19
-			{ 0.7564, 0.3800, "Herb area" }, -- 20
-			{ 0.6126, 0.4137, "Herb area" }, -- 21
-			{ 0.5796, 0.2903, "Herb area" }, -- 22
-			{ 0.5332, 0.3865, "Herb area" }, -- 23
-			{ 0.3751, 0.3025, "Herb area" }, -- 24
-			{ 0.3879, 0.5514, "Herb area" }, -- 25
-			{ 0.3433, 0.6073, "Herb area" }, -- 26
-			{ 0.4432, 0.5907, "Herb area" }, -- 27
-			{ 0.4609, 0.4755, "Herb area" }, -- 28
-			{ 0.6952, 0.4823, "Herb area" }, -- 29
-			{ 0.6853, 0.6329, "Herb area" }, -- 30
+			{ 0.7744, 0.7078, "Herb area" }, -- 1
+			{ 0.7213, 0.7231, "Herb area" }, -- 2
+			{ 0.5831, 0.6945, "Herb area" }, -- 3
+			{ 0.5207, 0.5709, "Herb area" }, -- 4
+			{ 0.4205, 0.7128, "Herb area" }, -- 5
+			{ 0.3983, 0.6554, "Herb area" }, -- 6
+			{ 0.3184, 0.7537, "Herb area" }, -- 7
+			{ 0.2528, 0.6769, "Herb area" }, -- 8
+			{ 0.2319, 0.7285, "Herb area" }, -- 9
+			{ 0.2418, 0.6006, "Herb area" }, -- 10
+			{ 0.3245, 0.4286, "Herb area" }, -- 11
+			{ 0.2847, 0.3227, "Herb area" }, -- 12
+			{ 0.1320, 0.2657, "Herb area" }, -- 13
+			{ 0.2624, 0.2376, "Herb area" }, -- 14
+			{ 0.3414, 0.1348, "Herb area" }, -- 15
+			{ 0.3335, 0.2693, "Herb area" }, -- 16
+			{ 0.3992, 0.2702, "Herb area" }, -- 17
+			{ 0.3929, 0.2305, "Herb area" }, -- 18
+			{ 0.5738, 0.1585, "Herb area" }, -- 19
+			{ 0.6354, 0.3119, "Herb area" }, -- 20
+			{ 0.7564, 0.3800, "Herb area" }, -- 21
+			{ 0.6727, 0.4106, "Herb area" }, -- 22
+			{ 0.6126, 0.4137, "Herb area" }, -- 23
+			{ 0.5796, 0.2903, "Herb area" }, -- 24
+			{ 0.5332, 0.3865, "Herb area" }, -- 25
+			{ 0.3751, 0.3025, "Herb area" }, -- 26
+			{ 0.3659, 0.4178, "Herb area" }, -- 27
+			{ 0.3879, 0.5514, "Herb area" }, -- 28
+			{ 0.3305, 0.5687, "Herb area" }, -- 29
+			{ 0.3679, 0.5990, "Herb area" }, -- 30
+			{ 0.4432, 0.5907, "Herb area" }, -- 31
+			{ 0.4609, 0.4755, "Herb area" }, -- 32
+			{ 0.6952, 0.4823, "Herb area" }, -- 33
+			{ 0.7033, 0.6015, "Herb area" }, -- 34
 		},
 	},
 	azshara = {
@@ -402,36 +407,39 @@ ns.ROUTES = {
 		item = true, -- made for one crafted item: /hr <item>, not zone or herb lookups
 		herbs = { ["Icecap"] = 188, ["Black Lotus"] = 31 },
 		stops = {
-			{ 0.6060, 0.2990, "Herb area" }, -- 1
-			{ 0.6167, 0.2364, "Herb area" }, -- 2
-			{ 0.5801, 0.2482, "Herb area" }, -- 3
-			{ 0.6474, 0.5021, "Herb area" }, -- 4
-			{ 0.6810, 0.5300, "Herb area" }, -- 5
-			{ 0.6483, 0.7238, "Herb area" }, -- 6
-			{ 0.5999, 0.7277, "Herb area" }, -- 7
-			{ 0.5780, 0.6930, "Herb area" }, -- 8
-			{ 0.6073, 0.6582, "Herb area" }, -- 9
-			{ 0.6312, 0.7036, "Herb area" }, -- 10
-			{ 0.6510, 0.6430, "Herb area" }, -- 11
-			{ 0.5913, 0.6125, "Herb area" }, -- 12
-			{ 0.5991, 0.5815, "Herb area" }, -- 13
-			{ 0.6334, 0.5744, "Herb area" }, -- 14
-			{ 0.5616, 0.5168, "Herb area" }, -- 15
-			{ 0.5760, 0.4950, "Herb area" }, -- 16
-			{ 0.5511, 0.4440, "Herb area" }, -- 17
-			{ 0.5691, 0.4051, "Herb area" }, -- 18
-			{ 0.3846, 0.4438, "Herb area" }, -- 19
-			{ 0.3600, 0.4190, "Herb area" }, -- 20
-			{ 0.3434, 0.4486, "Herb area" }, -- 21
-			{ 0.2905, 0.4017, "Herb area" }, -- 22
-			{ 0.3070, 0.3540, "Herb area" }, -- 23
-			{ 0.4362, 0.3759, "Herb area" }, -- 24
-			{ 0.5603, 0.3357, "Herb area" }, -- 25
-			{ 0.5112, 0.2168, "Herb area" }, -- 26
-			{ 0.4936, 0.0734, "Herb area" }, -- 27
-			{ 0.6300, 0.1770, "Herb area" }, -- 28
-			{ 0.6830, 0.3660, "Herb area" }, -- 29
-			{ 0.6740, 0.4140, "Herb area" }, -- 30
+			{ 0.6740, 0.4140, "Herb area" }, -- 1
+			{ 0.6830, 0.3660, "Herb area" }, -- 2
+			{ 0.6300, 0.1770, "Herb area" }, -- 3
+			{ 0.4936, 0.0734, "Herb area" }, -- 4
+			{ 0.4060, 0.3610, "Herb area" }, -- 5
+			{ 0.3070, 0.3550, "Herb area" }, -- 6
+			{ 0.2905, 0.4017, "Herb area" }, -- 7
+			{ 0.3240, 0.4440, "Herb area" }, -- 8
+			{ 0.3600, 0.4190, "Herb area" }, -- 9
+			{ 0.4020, 0.4420, "Herb area" }, -- 10
+			{ 0.4362, 0.3759, "Herb area" }, -- 11
+			{ 0.4731, 0.3608, "Herb area" }, -- 12
+			{ 0.5044, 0.4178, "Herb area" }, -- 13
+			{ 0.5230, 0.4030, "Herb area" }, -- 14
+			{ 0.5940, 0.7420, "Herb area" }, -- 15
+			{ 0.6400, 0.7380, "Herb area" }, -- 16
+			{ 0.6483, 0.7238, "Herb area" }, -- 17
+			{ 0.6100, 0.7109, "Herb area" }, -- 18
+			{ 0.6073, 0.6582, "Herb area" }, -- 19
+			{ 0.6440, 0.6930, "Herb area" }, -- 20
+			{ 0.6810, 0.5300, "Herb area" }, -- 21
+			{ 0.6503, 0.4799, "Herb area" }, -- 22
+			{ 0.6282, 0.6185, "Herb area" }, -- 23
+			{ 0.6054, 0.6230, "Herb area" }, -- 24
+			{ 0.5910, 0.6010, "Herb area" }, -- 25
+			{ 0.6009, 0.5488, "Herb area" }, -- 26
+			{ 0.5880, 0.5300, "Herb area" }, -- 27
+			{ 0.5699, 0.5322, "Herb area" }, -- 28
+			{ 0.5760, 0.4950, "Herb area" }, -- 29
+			{ 0.5560, 0.4460, "Herb area" }, -- 30
+			{ 0.5691, 0.4051, "Herb area" }, -- 31
+			{ 0.5280, 0.2760, "Herb area" }, -- 32
+			{ 0.6060, 0.2990, "Herb area" }, -- 33
 		},
 	},
 	ws_silversage = {

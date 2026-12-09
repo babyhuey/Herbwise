@@ -12,7 +12,8 @@ loads and the crafting tracker works, and it tells you what's missing.
 Stops are areas, not single herbs. Every spawn on a loop lies within about 80 yards of the line between two stops,
 close enough to show on the minimap as you ride past, so you pass groups of herbs instead of walking to each one.
 Areas with only one or two herbs, or too far out of the way for what they hold, are left out, so a loop covers
-most spawns rather than every last one. Black Lotus spots are always kept. A loop starts at the stop nearest you.
+most spawns rather than every last one. Black Lotus is never left out: the route passes within 50 yards of every
+Black Lotus spawn. A loop starts at the stop nearest you.
 
 | Zone | Herbs |
 | --- | --- |
