@@ -209,7 +209,7 @@ local function Build()
 				for _, herb in ipairs(names) do
 					lines[#lines + 1] = ("|cff4fd1c5%s|r  %d"):format(herb, route.herbs[herb])
 				end
-				lines[#lines + 1] = "|cff808080/hr " .. key .. "|r"
+				lines[#lines + 1] = "|cff808080/hw " .. key .. "|r"
 				return lines
 			end,
 			refresh = function(chip, current)
@@ -232,7 +232,7 @@ local function Build()
 	left:SetWordWrap(false)
 	local hint = S.Text(f, "GameFontDisableSmall")
 	hint:SetPoint("BOTTOMRIGHT", -18, 20)
-	hint:SetText("/hr ui  ·  /hr track")
+	hint:SetText("/hw ui  ·  /hw track  ·  /hw resume")
 
 	function f.Refresh()
 		local api = ShortestPathForever and ShortestPathForever.API

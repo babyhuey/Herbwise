@@ -527,4 +527,39 @@ ns.ROUTES = {
 			{ 0.2734, 0.4468, "Herb area" }, -- 16
 		},
 	},
+	epl_flask = {
+		name = "Eastern Plaguelands: Dreamfoil & Black Lotus",
+		map = 1423,
+		item = true, -- made for one crafted item: /hr <item>, not zone or herb lookups
+		herbs = { ["Dreamfoil"] = 96, ["Black Lotus"] = 25 },
+		stops = {
+			{ 0.7744, 0.7078, "Herb area" }, -- 1
+			{ 0.7213, 0.7231, "Herb area" }, -- 2
+			{ 0.6912, 0.5477, "Herb area" }, -- 3
+			{ 0.6394, 0.6180, "Herb area" }, -- 4
+			{ 0.6334, 0.7033, "Herb area" }, -- 5
+			{ 0.5831, 0.6945, "Herb area" }, -- 6
+			{ 0.5207, 0.5709, "Herb area" }, -- 7
+			{ 0.4367, 0.5605, "Herb area" }, -- 8
+			{ 0.3184, 0.7537, "Herb area" }, -- 9
+			{ 0.2319, 0.7285, "Herb area" }, -- 10
+			{ 0.2449, 0.5706, "Herb area" }, -- 11
+			{ 0.2803, 0.6328, "Herb area" }, -- 12
+			{ 0.4579, 0.4529, "Herb area" }, -- 13
+			{ 0.3245, 0.4286, "Herb area" }, -- 14
+			{ 0.2443, 0.3139, "Herb area" }, -- 15
+			{ 0.1320, 0.2657, "Herb area" }, -- 16
+			{ 0.3416, 0.1882, "Herb area" }, -- 17
+			{ 0.3335, 0.2693, "Herb area" }, -- 18
+			{ 0.4007, 0.3089, "Herb area" }, -- 19
+			{ 0.3929, 0.2305, "Herb area" }, -- 20
+			{ 0.5738, 0.1585, "Herb area" }, -- 21
+			{ 0.6206, 0.2395, "Herb area" }, -- 22
+			{ 0.5847, 0.3469, "Herb area" }, -- 23
+			{ 0.6126, 0.4137, "Herb area" }, -- 24
+			{ 0.6680, 0.4475, "Herb area" }, -- 25
+			{ 0.6727, 0.4106, "Herb area" }, -- 26
+			{ 0.7564, 0.3800, "Herb area" }, -- 27
+		},
+	},
 }

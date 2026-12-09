@@ -131,7 +131,7 @@ end
 
 -- Crafted item -> its farming loops (the bulk herb's first), from Mastercraft's Forever recipes.
 local ITEMS = {
-	["Flask of Distilled Wisdom"] = { loops = { "az_dreamfoil", "ws_icecap" }, need = "30 Dreamfoil, 10 Icecap, 1 Black Lotus" },
+	["Flask of Distilled Wisdom"] = { loops = { "ws_icecap", "epl_flask" }, need = "30 Dreamfoil, 10 Icecap, 1 Black Lotus" },
 	["Greater Cleric's Elixir"] = { loops = { "wpl_tears", "az_lotus" }, need = "3 Arthas' Tears, 1 Purple Lotus" },
 	["Greater Mageblood Elixir"] = { loops = { "swamp", "wpl_tears" }, need = "3 Blindweed, 2 Arthas' Tears" },
 	["Elixir of the Whale"] = { loops = { "fel_whale" }, need = "3 Dreamfoil, 1 Gromsblood" },
@@ -194,7 +194,7 @@ local function StartHerb(herb)
 				others[#others + 1] = key
 			end
 		end
-		Print(("%s is also on: %s (/hr <zone>)."):format(herb, table.concat(others, ", ")))
+		Print(("%s is also on: %s (/hw <zone>)."):format(herb, table.concat(others, ", ")))
 	end
 	Start(pick)
 end
@@ -218,7 +218,7 @@ local function StartItem(name, pick)
 	Print(("%s: %s."):format(name, item.need))
 	for _, key in ipairs(item.loops) do
 		if key ~= pick then
-			Print(("also farm %s: /hr %s"):format(ns.ROUTES[key].name, key))
+			Print(("also farm %s: /hw %s"):format(ns.ROUTES[key].name, key))
 		end
 	end
 	Start(pick)
