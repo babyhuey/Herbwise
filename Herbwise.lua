@@ -247,7 +247,7 @@ function Herbwise_NextStop()
 	end
 	local stop = api.CurrentStop and api.CurrentStop(OWNER)
 	if type(stop) ~= "number" then
-		Print("no herb loop running. /hr starts one.")
+		Print("no herb loop running. /hw starts one.")
 		return
 	end
 	-- SPF accepts the skip right away but moves CurrentStop only once it has planned the next leg,
