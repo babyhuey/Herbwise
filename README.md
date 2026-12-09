@@ -1,0 +1,60 @@
+# Herbwise
+
+Herb farming loops and a crafting tracker for WoW Forever. Pick a zone, a herb or the potion you want to make,
+and [Shortest Path Forever](https://www.curseforge.com/wow/addons/shortest-path-forever) walks you round a loop
+that passes every known spawn point for it.
+
+## Loops
+
+Stops are areas, not single herbs. Every spawn on a loop lies within about 80 yards of the line between two stops,
+close enough to show on the minimap as you ride past, so you pass groups of herbs instead of walking to each one.
+A loop starts at the stop nearest you.
+
+| Zone | Herbs |
+| --- | --- |
+| Azshara | Dreamfoil, Purple Lotus, Sungrass, Mountain Silversage |
+| Eastern Plaguelands | Dreamfoil, Black Lotus, Arthas' Tears, Sungrass, Mountain Silversage |
+| Felwood | Gromsblood, Plaguebloom, Dreamfoil, Golden Sansam, Arthas' Tears, Sungrass, Mountain Silversage |
+| Mount Hyjal | Demonsage, Marefoil, Dreamfoil, Mountain Silversage, Black Lotus |
+| Swamp of Sorrows | Blindweed |
+| Tanaris | Firebloom, Purple Lotus |
+| The Hinterlands | Sungrass, Purple Lotus, Golden Sansam |
+| Un'Goro Crater | Dreamfoil, Mountain Silversage, Sungrass, Blindweed |
+| Western Plaguelands | Arthas' Tears, Dreamfoil, Sungrass, Mountain Silversage |
+| Winterspring | Icecap, Mountain Silversage, Black Lotus |
+
+Crafted items get their own shorter loops that only visit the herbs that item needs: Flask of Distilled Wisdom,
+Greater Cleric's Elixir, Greater Mageblood Elixir, Elixir of the Whale, Major Mana Potion, Major Mender's Potion,
+Greater Fire Protection Potion, Sage's Tea, Lesser Mana Oil and Greater Mana Potion.
+
+## Crafting tracker
+
+Set how many of each item you want to make. The tracker adds up every material those crafts need, counts what's in
+your bags (and your bank once you've opened it), and shows what's left to gather. Items you've already made count
+toward the goal. Click a herb to start the best loop for it.
+
+## Commands
+
+`/hr` is short for `/herbwise`.
+
+| Command | What it does |
+| --- | --- |
+| `/hr` | Start the loop for the zone you're in, or open the window |
+| `/hr ui` | Open the window |
+| `/hr track` | Open the crafting tracker |
+| `/hr <zone>` | Start a zone's loop, e.g. `/hr winterspring` |
+| `/hr <herb>` | Start the best loop for a herb, e.g. `/hr black lotus` |
+| `/hr <item>` | Start the loop for a crafted item, e.g. `/hr whale` |
+| `/hr next` | Skip to the next stop. In combat it skips once the fight ends |
+| `/hr stop` | End the loop |
+
+Key bindings for the window, the tracker and skipping a stop are under Key Bindings → AddOns.
+
+## Data
+
+Spawn points come from [QuestieDB](https://github.com/Questie/QuestieDB)'s WoW Forever database (GPL-3.0).
+Recipes are read from the WoW Forever client's own tables.
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).

@@ -1,0 +1,11 @@
+<Bindings>
+	<Binding name="HERBWISE_NEXT" header="HERBWISE" category="ADDONS">
+		Herbwise_NextStop()
+	</Binding>
+	<Binding name="HERBWISE_WINDOW" category="ADDONS">
+		Herbwise_ToggleWindow()
+	</Binding>
+	<Binding name="HERBWISE_TRACKER" category="ADDONS">
+		Herbwise_ToggleTracker()
+	</Binding>
+</Bindings>

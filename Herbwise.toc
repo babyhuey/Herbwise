@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Herbwise
+## Notes: Herb farming loops and a crafting tracker for WoW Forever, walked by Shortest Path Forever. /hr ui
+## Author: babyhuey
+## Version: @project-version@
+## Dependencies: ShortestPathForever
+## SavedVariablesPerCharacter: HerbwiseDB
+## IconTexture: Interface\Icons\INV_Misc_Herb_Dreamfoil
+## X-License: GPL-3.0-or-later
+## X-Website: https://github.com/babyhuey/Herbwise
+
+Routes.lua
+Recipes.lua
+Style.lua
+Herbwise.lua
+UI.lua
+Tracker.lua

@@ -1,0 +1,9 @@
+package-as: Herbwise
+
+required-dependencies:
+  - shortest-path-forever
+
+ignore:
+  - README.md
+  - .github
+  - media

@@ -1,0 +1,255 @@
+-- Herbwise: herb farming loops for WoW Forever, handed to Shortest Path Forever to walk. /hr is short for /herbwise.
+--   /hr                 the loop for the zone you're in (opens the window where there's none)
+--   /hr <zone|herb|item> a zone's loop, the best loop for a herb, or the loops for a crafted item
+--   /hr ui, /hr track   the window and the crafting tracker (UI.lua, Tracker.lua)
+--   /hr next, /hr stop  skip to the next stop (also a key binding), end the loop
+local _, ns = ...
+local OWNER = "Herbwise"
+
+local function Print(text)
+	DEFAULT_CHAT_FRAME:AddMessage("|cff4fd1c5Herbwise|r " .. text)
+end
+
+local function Start(key)
+	local route = ns.ROUTES[key]
+	if not route then
+		local names = {}
+		for k, r in pairs(ns.ROUTES) do
+			if not r.item then
+				names[#names + 1] = k
+			end
+		end
+		table.sort(names)
+		Print("unknown route. Try: " .. table.concat(names, ", "))
+		return
+	end
+	local api = ShortestPathForever and ShortestPathForever.API
+	if not (api and api.NavigateRoute) then
+		Print("Shortest Path Forever isn't loaded.")
+		return
+	end
+	-- Begin at the stop nearest the player, keeping the loop's order.
+	local first = 1
+	local pos = C_Map.GetPlayerMapPosition(route.map, "player")
+	if pos then
+		local px, py = pos:GetXY()
+		local best
+		for i, s in ipairs(route.stops) do
+			local d = (s[1] - px) ^ 2 + ((s[2] - py) * 0.667) ^ 2
+			if not best or d < best then
+				best, first = d, i
+			end
+		end
+	end
+	local stops, n = {}, #route.stops
+	for k = 0, n - 1 do
+		local i = (first - 1 + k) % n + 1
+		local s = route.stops[i]
+		stops[#stops + 1] = { map = route.map, x = s[1], y = s[2], title = ("%d. %s"):format(i, s[3]) }
+	end
+	local ok = api.NavigateRoute(OWNER, stops, { loop = true, tourLine = true, policy = "walking" })
+	if ok then
+		ns.current, ns.currentKey = route.name, key
+		Print(("%s: %d stops, starting at stop %d. /hr stop to end."):format(route.name, n, first))
+	else
+		Print("Shortest Path Forever refused the route (in combat, still loading, or its Journey feature is off).")
+	end
+end
+
+-- Herb -> the loops that have it, most spawns first, built from each loop's herbs table in Routes.lua.
+local HERBS = {}
+for key, route in pairs(ns.ROUTES) do
+	for herb in pairs(not route.item and route.herbs or {}) do
+		HERBS[herb] = HERBS[herb] or {}
+		table.insert(HERBS[herb], key)
+	end
+end
+
+-- Crafted item -> its farming loops (the bulk herb's first), from Mastercraft's Forever recipes.
+local ITEMS = {
+	["Flask of Distilled Wisdom"] = { loops = { "az_dreamfoil", "ws_icecap" }, need = "30 Dreamfoil, 10 Icecap, 1 Black Lotus" },
+	["Greater Cleric's Elixir"] = { loops = { "wpl_tears", "az_lotus" }, need = "3 Arthas' Tears, 1 Purple Lotus" },
+	["Greater Mageblood Elixir"] = { loops = { "swamp", "wpl_tears" }, need = "3 Blindweed, 2 Arthas' Tears" },
+	["Elixir of the Whale"] = { loops = { "fel_whale" }, need = "3 Dreamfoil, 1 Gromsblood" },
+	["Major Mana Potion"] = { loops = { "az_dreamfoil", "ws_icecap" }, need = "3 Dreamfoil, 2 Icecap" },
+	["Major Mender's Potion"] = { loops = { "az_mender" }, need = "3 Dreamfoil, 1 Sungrass, 1 Imbued Vial" },
+	["Greater Fire Protection Potion"] = { loops = { "az_dreamfoil" }, need = "1 Dreamfoil, 1 Elemental Fire (not a herb)" },
+	["Sage's Tea"] = { loops = { "ws_silversage" }, need = "2 Mountain Silversage, 1 Morning Glory Dew (not a herb)" },
+	["Lesser Mana Oil"] = { loops = { "az_lotus" }, need = "1 Purple Lotus, 1 Dream Dust (not a herb)" },
+	["Greater Mana Potion"] = { loops = { "swamp_gmp" }, need = "1 Khadgar's Whisker, 1 Goldthorn" },
+}
+for herb, keys in pairs(HERBS) do
+	table.sort(keys, function(a, b)
+		return ns.ROUTES[a].herbs[herb] > ns.ROUTES[b].herbs[herb]
+	end)
+end
+
+local function Squash(text)
+	return (text:lower():gsub("[^%a]", ""))
+end
+
+-- A name from list, or a unique part of one ("lotus" is both Purple and Black, so it lists them).
+-- Returns the name, false when it's ambiguous (already explained), or nil when nothing matches.
+local function FindName(msg, list)
+	local want, found = Squash(msg), {}
+	if want == "" then
+		return nil
+	end
+	for name in pairs(list) do
+		if Squash(name) == want then
+			return name
+		end
+		if Squash(name):find(want, 1, true) then
+			found[#found + 1] = name
+		end
+	end
+	if #found == 1 then
+		return found[1]
+	elseif #found > 1 then
+		table.sort(found)
+		Print(('"%s" could be: %s.'):format(msg, table.concat(found, ", ")))
+		return false
+	end
+	return nil
+end
+
+-- The loop for a herb: the one for the zone you're in if it has the herb, otherwise the one with the most.
+local function StartHerb(herb)
+	local keys = HERBS[herb]
+	local here = C_Map.GetBestMapForUnit("player")
+	local pick = keys[1]
+	for _, key in ipairs(keys) do
+		if ns.ROUTES[key] and ns.ROUTES[key].map == here then
+			pick = key
+		end
+	end
+	if #keys > 1 then
+		local others = {}
+		for _, key in ipairs(keys) do
+			if key ~= pick then
+				others[#others + 1] = key
+			end
+		end
+		Print(("%s is also on: %s (/hr <zone>)."):format(herb, table.concat(others, ", ")))
+	end
+	Start(pick)
+end
+
+-- The loop for a crafted item: the one for the zone you're in if it's one of them, otherwise the bulk herb's.
+local function ItemPick(name)
+	local item = ITEMS[name]
+	local here = C_Map.GetBestMapForUnit("player")
+	local pick = item.loops[1]
+	for _, key in ipairs(item.loops) do
+		if ns.ROUTES[key] and ns.ROUTES[key].map == here then
+			pick = key
+		end
+	end
+	return pick
+end
+
+local function StartItem(name, pick)
+	local item = ITEMS[name]
+	pick = pick or ItemPick(name)
+	Print(("%s: %s."):format(name, item.need))
+	for _, key in ipairs(item.loops) do
+		if key ~= pick then
+			Print(("also farm %s: /hr %s"):format(ns.ROUTES[key].name, key))
+		end
+	end
+	Start(pick)
+end
+
+-- Move on to the next stop without reaching this one: skip the legs left to the current stop.
+-- Shortest Path Forever refuses route changes in combat, so a skip asked for then waits for the fight to end.
+local waiter = CreateFrame("Frame")
+waiter:SetScript("OnEvent", function(self)
+	self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+	Herbwise_NextStop()
+end)
+
+function Herbwise_NextStop()
+	if InCombatLockdown() then
+		if not waiter:IsEventRegistered("PLAYER_REGEN_ENABLED") then
+			waiter:RegisterEvent("PLAYER_REGEN_ENABLED")
+			Print("in combat: skipping to the next stop when the fight ends.")
+		end
+		return
+	end
+	local api = ShortestPathForever and ShortestPathForever.API
+	local stop = api and api.CurrentStop and api.CurrentStop(OWNER)
+	if type(stop) ~= "number" then
+		Print("no herb loop running. /hr starts one.")
+		return
+	end
+	-- SPF accepts the skip right away but moves CurrentStop only once it has planned the next leg,
+	-- so success is SkipLeg saying yes, not the stop number changing here.
+	local skipped = false
+	for _ = 1, 5 do
+		if not api.SkipLeg(OWNER) then
+			break
+		end
+		skipped = true
+		if api.CurrentStop(OWNER) ~= stop then
+			break
+		end
+	end
+	if not skipped then
+		Print("couldn't skip that stop.")
+	end
+end
+
+BINDING_HEADER_HERBWISE = "Herbwise"
+BINDING_NAME_HERBWISE_NEXT = "Skip to the next herb stop"
+BINDING_NAME_HERBWISE_WINDOW = "Show or hide the Herbwise window"
+BINDING_NAME_HERBWISE_TRACKER = "Show or hide the crafting tracker"
+
+-- For UI.lua.
+ns.OWNER, ns.Print, ns.Start, ns.StartHerb, ns.StartItem, ns.ItemPick = OWNER, Print, Start, StartHerb, StartItem, ItemPick
+ns.HERBS, ns.ITEMS = HERBS, ITEMS
+
+SLASH_HERBWISE1 = "/herbwise"
+SLASH_HERBWISE2 = "/hr"
+SlashCmdList.HERBWISE = function(msg)
+	msg = (msg or ""):lower():match("^%s*(.-)%s*$")
+	if msg == "next" or msg == "skip" then
+		Herbwise_NextStop()
+	elseif msg == "track" or msg == "tracker" or msg == "need" then
+		Herbwise_ToggleTracker()
+	elseif msg == "ui" or msg == "menu" or msg == "show" then
+		Herbwise_ToggleWindow()
+	elseif msg == "stop" then
+		local api = ShortestPathForever and ShortestPathForever.API
+		if api and api.Cancel then
+			api.Cancel(OWNER)
+		end
+		ns.current, ns.currentKey = nil, nil
+		Print("route ended.")
+	else
+		if msg == "" then
+			-- No name given: the route for the zone you're in.
+			local here = C_Map.GetBestMapForUnit("player")
+			for key, route in pairs(ns.ROUTES) do
+				if route.map == here and not route.item then
+					msg = key
+				end
+			end
+		end
+		if msg == "" then
+			-- No loop for this zone: open the window instead.
+			Herbwise_ToggleWindow()
+		elseif ns.ROUTES[msg] then
+			Start(msg)
+		else
+			local item = FindName(msg, ITEMS)
+			local herb = item == nil and FindName(msg, HERBS)
+			if item then
+				StartItem(item)
+			elseif herb then
+				StartHerb(herb)
+			elseif item == nil and herb == nil then
+				Start(msg)
+			end
+		end
+	end
+end
