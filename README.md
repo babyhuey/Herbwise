@@ -33,6 +33,9 @@ Set how many of each item you want to make. The tracker adds up every material t
 your bags (and your bank once you've opened it), and shows what's left to gather. Items you've already made count
 toward the goal. Click a herb to start the best loop for it.
 
+The mini tracker (`/hr mini`) is a small window that stays up while you farm. It shows the loop you're on and
+what's still left to gather, and remembers where you put it. Click it for the full tracker; right-click hides it.
+
 ## Commands
 
 `/hr` is short for `/herbwise`.
@@ -42,6 +45,7 @@ toward the goal. Click a herb to start the best loop for it.
 | `/hr` | Start the loop for the zone you're in, or open the window |
 | `/hr ui` | Open the window |
 | `/hr track` | Open the crafting tracker |
+| `/hr mini` | Show or hide the mini tracker |
 | `/hr <zone>` | Start a zone's loop, e.g. `/hr winterspring` |
 | `/hr <herb>` | Start the best loop for a herb, e.g. `/hr black lotus` |
 | `/hr <item>` | Start the loop for a crafted item, e.g. `/hr whale` |

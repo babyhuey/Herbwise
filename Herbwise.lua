@@ -2,6 +2,7 @@
 --   /hr                 the loop for the zone you're in (opens the window where there's none)
 --   /hr <zone|herb|item> a zone's loop, the best loop for a herb, or the loops for a crafted item
 --   /hr ui, /hr track   the window and the crafting tracker (UI.lua, Tracker.lua)
+--   /hr mini            the small tracker that stays up while you farm (Mini.lua)
 --   /hr next, /hr stop  skip to the next stop (also a key binding), end the loop
 local _, ns = ...
 local OWNER = "Herbwise"
@@ -203,6 +204,7 @@ BINDING_HEADER_HERBWISE = "Herbwise"
 BINDING_NAME_HERBWISE_NEXT = "Skip to the next herb stop"
 BINDING_NAME_HERBWISE_WINDOW = "Show or hide the Herbwise window"
 BINDING_NAME_HERBWISE_TRACKER = "Show or hide the crafting tracker"
+BINDING_NAME_HERBWISE_MINI = "Show or hide the mini tracker"
 
 -- For UI.lua.
 ns.OWNER, ns.Print, ns.Start, ns.StartHerb, ns.StartItem, ns.ItemPick = OWNER, Print, Start, StartHerb, StartItem, ItemPick
@@ -214,6 +216,8 @@ SlashCmdList.HERBWISE = function(msg)
 	msg = (msg or ""):lower():match("^%s*(.-)%s*$")
 	if msg == "next" or msg == "skip" then
 		Herbwise_NextStop()
+	elseif msg == "mini" then
+		Herbwise_ToggleMini()
 	elseif msg == "track" or msg == "tracker" or msg == "need" then
 		Herbwise_ToggleTracker()
 	elseif msg == "ui" or msg == "menu" or msg == "show" then

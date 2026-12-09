@@ -8,4 +8,7 @@
 	<Binding name="HERBWISE_TRACKER" category="ADDONS">
 		Herbwise_ToggleTracker()
 	</Binding>
+	<Binding name="HERBWISE_MINI" category="ADDONS">
+		Herbwise_ToggleMini()
+	</Binding>
 </Bindings>

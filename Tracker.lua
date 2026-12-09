@@ -214,8 +214,15 @@ local function Build()
 		f.Refresh()
 	end, C.dim)
 	clear:SetPoint("BOTTOMRIGHT", -16, 16)
+	local miniButton = S.Button(f, "Mini tracker", 100, function()
+		Herbwise_ToggleMini()
+	end, C.accent)
+	miniButton:SetPoint("RIGHT", clear, "LEFT", -6, 0)
 
 	function f.Refresh()
+		if ns.RefreshMini then
+			ns.RefreshMini()
+		end
 		local targets = DB().targets
 		for _, g in ipairs(goalRows) do
 			local want = targets[g.name]
