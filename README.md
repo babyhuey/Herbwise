@@ -2,7 +2,7 @@
 
 Herb farming loops and a crafting tracker for WoW Forever. Pick a zone, a herb or the potion you want to make,
 and [Shortest Path Forever](https://www.curseforge.com/wow/addons/shortest-path-forever) walks you round a loop
-that passes every known spawn point for it.
+through the spots where it grows.
 
 Shortest Path Forever is needed for the loops; the CurseForge app installs it with Herbwise. Without it Herbwise still
 loads and the crafting tracker works, and it tells you what's missing.
@@ -11,7 +11,8 @@ loads and the crafting tracker works, and it tells you what's missing.
 
 Stops are areas, not single herbs. Every spawn on a loop lies within about 80 yards of the line between two stops,
 close enough to show on the minimap as you ride past, so you pass groups of herbs instead of walking to each one.
-A loop starts at the stop nearest you.
+Areas with only one or two herbs, or too far out of the way for what they hold, are left out, so a loop covers
+most spawns rather than every last one. Black Lotus spots are always kept. A loop starts at the stop nearest you.
 
 | Zone | Herbs |
 | --- | --- |
