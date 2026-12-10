@@ -80,6 +80,10 @@ local function Build()
 			chip:SetPoint("TOPLEFT", 0, -(i - 1) * (CHIP_H + GAP))
 			chip:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 			chip:SetScript("OnClick", function(self, mouse)
+				if e.link and S.ChatLinkClick() then
+					S.Link(e.link())
+					return
+				end
 				S.Click()
 				e.onClick(mouse)
 				f.Refresh()
@@ -107,6 +111,9 @@ local function Build()
 			label = name,
 			icon = S.ItemIcon(recipe and recipe.id),
 			mats = recipe and name,
+			link = function()
+				return S.RecipeLink(name)
+			end,
 			onClick = function(mouse)
 				local pick = ns.ItemPick(name)
 				if mouse == "RightButton" and #item.loops > 1 then
@@ -161,6 +168,9 @@ local function Build()
 		herbs[#herbs + 1] = {
 			label = herb,
 			icon = S.ItemIcon(S.HERB_IDS[herb]),
+			link = function()
+				return S.ItemLink(S.HERB_IDS[herb])
+			end,
 			onClick = function()
 				ns.StartHerb(herb)
 			end,

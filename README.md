@@ -102,6 +102,8 @@ the tracker, skip to the next stop and resume the last loop. Click it for the fu
 | `/hr mark` | Save where you're standing as hard to reach (a herb up a cliff), so the loops can be fixed. `/hr marks` lists them |
 | `/hr resume` | Pick the last loop back up at the stop you were heading to, e.g. after shift-clicking a herb on the map |
 
+Shift-click an item in the window or the tracker to link its recipe in chat, or a herb to link the herb.
+
 Key bindings for the window, the tracker and skipping a stop are under Key Bindings → AddOns.
 
 ## Data

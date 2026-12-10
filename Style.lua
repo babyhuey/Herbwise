@@ -53,6 +53,54 @@ S.HERB_IDS = {
 }
 
 local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
+-- Chat links, for shift-click. A recipe links as the profession's own recipe link ([Alchemy: Flask of ...]), which
+-- shows its reagents when clicked; anything else as its item link (nil until the client has the item cached).
+function S.ChatLinkClick()
+	if IsModifiedClick then
+		return IsModifiedClick("CHATLINK")
+	end
+	return IsShiftKeyDown()
+end
+
+function S.ItemLink(id)
+	local info = C_Item and C_Item.GetItemInfo or GetItemInfo
+	local _, link = info(id)
+	if not link and C_Item and C_Item.RequestLoadItemDataByID then
+		C_Item.RequestLoadItemDataByID(id)
+	end
+	return link
+end
+
+local PROF_SPELL = { Alchemy = 2259, Cooking = 2550, Enchanting = 7411 }
+local function SpellName(id)
+	if not id then
+		return nil
+	elseif C_Spell and C_Spell.GetSpellName then
+		return C_Spell.GetSpellName(id)
+	end
+	return GetSpellInfo and (GetSpellInfo(id))
+end
+
+function S.RecipeLink(name)
+	local recipe = ns.RECIPES and ns.RECIPES[name]
+	if not recipe then
+		return nil
+	elseif recipe.spell then
+		local prof = SpellName(PROF_SPELL[recipe.prof]) or recipe.prof
+		return ("|cffffd000|Henchant:%d|h[%s: %s]|h|r"):format(recipe.spell, prof, SpellName(recipe.spell) or name)
+	end
+	return S.ItemLink(recipe.id)
+end
+
+-- Put a link in the chat box (opening it if it's closed).
+function S.Link(link)
+	if not link then
+		ns.Print("that item isn't loaded yet; shift-click it again in a moment.")
+	elseif not ChatEdit_InsertLink(link) then
+		ChatFrame_OpenChat(link)
+	end
+end
+
 -- An item's icon by ID; a texture path is passed through.
 function S.ItemIcon(id)
 	if type(id) == "string" then

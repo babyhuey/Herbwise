@@ -411,13 +411,17 @@ local function Build()
 					GameTooltip:AddLine("Short " .. table.concat(short[name], ", ") .. ".", unpack(C.warn))
 				end
 			end
-			GameTooltip:AddLine("|cffffd100Click|r: print what to gather in chat.", 1, 1, 1)
+			GameTooltip:AddLine("|cffffd100Click|r: print what to gather in chat. |cffffd100Shift-click|r: link the recipe.", 1, 1, 1, true)
 			GameTooltip:AddLine("|cffffd100Right-click|r: mark done once you've gathered its mats. They're set aside, so items sharing a herb don't count them twice.", 1, 1, 1, true)
 			GameTooltip:Show()
 		end)
 		row:SetScript("OnLeave", GameTooltip_Hide)
 		row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 		row:SetScript("OnClick", function(self, mouse)
+			if S.ChatLinkClick() then
+				S.Link(S.RecipeLink(name))
+				return
+			end
 			S.Click()
 			if mouse == "RightButton" then
 				ns.ToggleDone(name)
@@ -470,7 +474,9 @@ local function Build()
 		b.cost = S.Text(b, "GameFontHighlightSmall")
 		b.cost:SetPoint("RIGHT", -12, 0)
 		b:SetScript("OnClick", function(self)
-			if self.mat and self.mat.herb and ns.HERBS[self.mat.name] then
+			if self.mat and S.ChatLinkClick() then
+				S.Link(S.ItemLink(self.mat.id))
+			elseif self.mat and self.mat.herb and ns.HERBS[self.mat.name] then
 				S.Click()
 				ns.StartHerb(self.mat.name)
 			end
