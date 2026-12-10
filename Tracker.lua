@@ -209,6 +209,7 @@ end
 
 -- Say so in chat when an item's herbs come in while you farm (the tracker needn't be open).
 local watch = CreateFrame("Frame")
+local lastReady -- what was ready last time, to announce only what's new
 watch:RegisterEvent("PLAYER_ENTERING_WORLD")
 watch:RegisterEvent("BAG_UPDATE_DELAYED")
 watch:SetScript("OnEvent", function(self, event)
@@ -216,14 +217,14 @@ watch:SetScript("OnEvent", function(self, event)
 		return
 	end
 	local now = ns.ReadyItems()
-	if event == "BAG_UPDATE_DELAYED" and self.last then
+	if event == "BAG_UPDATE_DELAYED" and lastReady then
 		for name in pairs(now) do
-			if not self.last[name] then
+			if not lastReady[name] then
 				ns.Print(("|cff5cd673%s: all herbs in!|r Right-click it in /hw track to mark it done."):format(name))
 			end
 		end
 	end
-	self.last = now
+	lastReady = now
 end)
 
 -- Tooltip lines for an item's herbs (not vials and the like): what's left of the goal needs (or one craft, with no
@@ -528,7 +529,7 @@ local function Build()
 		local targets = DB().targets
 		local _, short = ns.SetAside()
 		local ready = ns.ReadyItems()
-		watch.last = ready -- seen here, so no chat line for it
+		lastReady = ready -- seen here, so no chat line for it
 		for _, g in ipairs(goalRows) do
 			local want = targets[g.name]
 			if not g.goal.box:HasFocus() then
@@ -622,5 +623,9 @@ end
 
 function Herbwise_ToggleTracker()
 	tracker = tracker or Build()
-	tracker:SetShown(not tracker:IsShown())
+	if tracker:IsShown() then
+		tracker:Hide()
+	else
+		tracker.Open()
+	end
 end

@@ -112,6 +112,9 @@ function S.Window(name, width, height, title, subtitle, iconID)
 	f:SetPoint("CENTER")
 	f:SetFrameStrata("DIALOG")
 	f:SetClampedToScreen(true)
+	-- Top-level: clicking a window brings it, and everything in it, in front of the other Herbwise windows, instead
+	-- of the two windows' pieces drawing through each other.
+	f:SetToplevel(true)
 	f:SetMovable(true)
 	f:EnableMouse(true)
 	f:RegisterForDrag("LeftButton")
@@ -121,6 +124,11 @@ function S.Window(name, width, height, title, subtitle, iconID)
 	S.Fill(f, C.bg)
 	S.Outline(f, C.edge)
 	tinsert(UISpecialFrames, name)
+	-- Open in front: f:Open() shows the window and raises it above the others.
+	function f.Open()
+		f:Show()
+		f:Raise()
+	end
 
 	local accent = f:CreateTexture(nil, "ARTWORK")
 	accent:SetPoint("TOPLEFT", 1, -1)

@@ -310,5 +310,9 @@ end
 
 function Herbwise_ToggleWindow()
 	window = window or Build()
-	window:SetShown(not window:IsShown())
+	if window:IsShown() then
+		window:Hide()
+	else
+		window.Open()
+	end
 end

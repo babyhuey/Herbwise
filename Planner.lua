@@ -271,13 +271,17 @@ end
 
 function Herbwise_TogglePlanner()
 	planner = planner or Build()
-	planner:SetShown(not planner:IsShown())
+	if planner:IsShown() then
+		planner:Hide()
+	else
+		planner.Open()
+	end
 end
 
 -- /hw build [goals | herb, herb...]
 function ns.PlannerCommand(rest)
 	planner = planner or Build()
-	planner:Show()
+	planner.Open()
 	rest = (rest or ""):lower()
 	if rest == "" then
 		return
