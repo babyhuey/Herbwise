@@ -57,6 +57,57 @@ function ns.SetAside()
 	return held, short
 end
 
+-- Items whose materials you now have, without marking them: name -> "ready" (everything) or "herbs" (the herbs,
+-- but not a vial or the like). What done items set aside is off limits, and the rest is handed out down the list
+-- in order, so two items sharing a herb don't both show ready off the same stack.
+function ns.ReadyItems()
+	local held = ns.SetAside()
+	local free, ready = {}, {}
+	local function Free(id)
+		free[id] = free[id] or math.max(0, Have(id) - (held[id] or 0))
+		return free[id]
+	end
+	for _, name in ipairs(Sorted(DB().targets)) do
+		local recipe, n = ns.RECIPES[name], ns.RECIPES[name] and CraftsLeft(name) or 0
+		if n > 0 and not DB().done[name] then
+			local herbs, all = true, true
+			for _, m in ipairs(recipe.mats) do
+				if Free(m[1]) < n * m[2] then
+					all = false
+					herbs = herbs and not m[4]
+				end
+			end
+			if herbs then
+				ready[name] = all and "ready" or "herbs"
+				for _, m in ipairs(recipe.mats) do
+					free[m[1]] = math.max(0, Free(m[1]) - n * m[2])
+				end
+			end
+		end
+	end
+	return ready
+end
+
+-- Say so in chat when an item's herbs come in while you farm (the tracker needn't be open).
+local watch = CreateFrame("Frame")
+watch:RegisterEvent("PLAYER_ENTERING_WORLD")
+watch:RegisterEvent("BAG_UPDATE_DELAYED")
+watch:SetScript("OnEvent", function(self, event)
+	if not ns.RECIPES then
+		return
+	end
+	local now = ns.ReadyItems()
+	if event == "BAG_UPDATE_DELAYED" and self.last then
+		for name, state in pairs(now) do
+			if not self.last[name] then
+				ns.Print(("|cff5cd673%s: %s|r Right-click it in /hw track to mark it done."):format(name,
+					state == "ready" and "all mats in!" or "all herbs in!"))
+			end
+		end
+	end
+	self.last = now
+end)
+
 function ns.IsDone(name)
 	return DB().done[name] and CraftsLeft(name) > 0 or false
 end
@@ -201,6 +252,10 @@ local function Build()
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetItemByID(recipe.id)
 			GameTooltip:AddLine(" ")
+			local state = ns.ReadyItems()[name]
+			if state then
+				GameTooltip:AddLine(state == "ready" and "You have all the mats." or "You have all the herbs; other mats still to get.", unpack(C.good))
+			end
 			if ns.IsDone(name) then
 				local _, short = ns.SetAside()
 				GameTooltip:AddLine("Done: its mats are set aside.", unpack(C.good))
@@ -310,6 +365,8 @@ local function Build()
 		end
 		local targets = DB().targets
 		local _, short = ns.SetAside()
+		local ready = ns.ReadyItems()
+		watch.last = ready -- seen here, so no chat line for it
 		for _, g in ipairs(goalRows) do
 			local want = targets[g.name]
 			if not g.goal.box:HasFocus() then
@@ -317,11 +374,16 @@ local function Build()
 			end
 			local made = Have(g.id)
 			local done = ns.IsDone(g.name)
+			local tag = done and "|cff5cd673Done|r  "
+				or ready[g.name] == "ready" and "|cff5cd673Ready|r  "
+				or ready[g.name] == "herbs" and "|cff5cd673Herbs in|r  " or ""
 			g.row:SetActive(want ~= nil)
-			g.row.label:SetText(done and ("|cff5cd673Done|r  " .. g.name) or g.name)
+			g.row.label:SetText(tag .. g.name)
 			g.row.label:SetAlpha(done and 0.7 or 1)
 			if done then
 				g.row.bar:SetColorTexture(unpack(short[g.name] and C.warn or C.good))
+			elseif ready[g.name] then
+				g.row.bar:SetColorTexture(unpack(C.good))
 			end
 			if want and made >= want then
 				g.row:SetNote(tostring(made), C.good)
