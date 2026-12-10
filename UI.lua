@@ -127,7 +127,7 @@ local function Build()
 				ns.StartItem(name, pick)
 			end,
 			tooltip = function()
-				local lines = { "Needs " .. item.need .. "." }
+				local lines = recipe and {} or { "Needs " .. item.need .. "." } -- with a recipe, the herbs are listed below
 				for _, key in ipairs(item.loops) do
 					local r = ns.ROUTES[key]
 					lines[#lines + 1] = ("|cff4fd1c5%s|r  %d stops"):format(r.name, #r.stops)

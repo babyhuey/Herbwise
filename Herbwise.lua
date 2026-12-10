@@ -213,8 +213,9 @@ local function ItemPick(name)
 	return pick
 end
 
--- What to gather for a crafted item, in chat. With a tracker goal set: the totals still left after what you've
--- made and what you carry. Without one: what a craft takes, what you have and how many crafts that covers.
+-- What to gather for a crafted item, in chat: herbs only (vials and the like you buy). With a tracker goal set: the
+-- totals still left after what you've made and what you carry. Without one: what a craft takes, what you have and
+-- how many crafts that covers.
 local function PrintNeeds(name)
 	local recipe = ns.RECIPES and ns.RECIPES[name]
 	if not recipe then
@@ -233,7 +234,7 @@ local function PrintNeeds(name)
 		return math.max(0, Bags(id) - (held[id] or 0))
 	end
 	local want = HerbwiseDB and HerbwiseDB.targets and HerbwiseDB.targets[name]
-	local herbs, other, ready = {}, {}, false
+	local herbs, ready = {}, false
 	if ns.IsDone and ns.IsDone(name) then
 		if short[name] then
 			Print(("%s: marked done, but short %s."):format(name, table.concat(short[name], ", ")))
@@ -253,26 +254,26 @@ local function PrintNeeds(name)
 		for _, m in ipairs(recipe.mats) do
 			local need, have = crafts * m[2], Have(m[1])
 			local left = math.max(0, need - have)
-			missing = missing or (m[4] and left > 0)
-			local text = left == 0 and ("%s done (%d/%d)"):format(m[3], have, need) or ("%d %s (have %d/%d)"):format(left, m[3], have, need)
-			table.insert(m[4] and herbs or other, text)
+			if m[4] then
+				missing = missing or left > 0
+				herbs[#herbs + 1] = left == 0 and ("%s done (%d/%d)"):format(m[3], have, need) or ("%d %s (have %d/%d)"):format(left, m[3], have, need)
+			end
 		end
 		Print(("%s: %d more to make (goal %d)."):format(name, crafts, want))
 		ready = not missing
 	else
 		local enough
 		for _, m in ipairs(recipe.mats) do
-			local have = Have(m[1])
-			enough = math.min(enough or math.huge, math.floor(have / m[2]))
-			table.insert(m[4] and herbs or other, ("%d %s per craft (have %d)"):format(m[2], m[3], have))
+			if m[4] then
+				local have = Have(m[1])
+				enough = math.min(enough or math.huge, math.floor(have / m[2]))
+				herbs[#herbs + 1] = ("%d %s per craft (have %d)"):format(m[2], m[3], have)
+			end
 		end
-		Print(("%s: enough for %d now. Set a goal in /hw track to see totals."):format(name, (enough or 0) * recipe.makes))
+		Print(("%s: herbs for %d now. Set a goal in /hw track to see totals."):format(name, (enough or 0) * recipe.makes))
 	end
 	if #herbs > 0 then
 		Print("  Gather: " .. table.concat(herbs, ", ") .. ".")
-	end
-	if #other > 0 then
-		Print("  Also need: " .. table.concat(other, ", ") .. ".")
 	end
 	if ready then
 		Print("  All its herbs are in. Right-click it in /hw track to mark it done and set them aside.")

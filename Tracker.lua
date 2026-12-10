@@ -35,7 +35,7 @@ end
 
 -- Items marked done ("set aside") claim their materials out of your bags first, so herbs two items share aren't
 -- counted twice: the rest only see what's left over. Returns item ID -> count set aside, and done item -> the
--- materials it's short of (you've used or sold some since), e.g. { "2 Black Lotus" }.
+-- herbs it's short of (you've used or sold some since), e.g. { "2 Black Lotus" }.
 function ns.SetAside()
 	local db, held, short, taken = DB(), {}, {}, {}
 	for _, name in ipairs(Sorted(db.done)) do
@@ -49,7 +49,7 @@ function ns.SetAside()
 				held[id] = (held[id] or 0) + take
 				taken[name] = taken[name] or {}
 				taken[name][id] = take
-				if take < need then
+				if take < need and m[4] then
 					short[name] = short[name] or {}
 					table.insert(short[name], ("%d %s"):format(need - take, m[3]))
 				end
@@ -59,9 +59,9 @@ function ns.SetAside()
 	return held, short, taken
 end
 
--- Items whose materials you now have, without marking them: name -> "ready" (everything) or "herbs" (the herbs,
--- but not a vial or the like). What done items set aside is off limits, and the rest is handed out down the list
--- in order, so two items sharing a herb don't both show ready off the same stack.
+-- Items whose herbs you now have, without marking them: name -> "ready". Vials and other bought mats don't count.
+-- What done items set aside is off limits, and the rest is handed out down the list in order, so two items sharing
+-- a herb don't both show ready off the same stack.
 function ns.ReadyItems()
 	local held = ns.SetAside()
 	local free, ready = {}, {}
@@ -72,17 +72,16 @@ function ns.ReadyItems()
 	for _, name in ipairs(Sorted(DB().targets)) do
 		local recipe, n = ns.RECIPES[name], ns.RECIPES[name] and CraftsLeft(name) or 0
 		if n > 0 and not DB().done[name] then
-			local herbs, all = true, true
+			local herbs = true
 			for _, m in ipairs(recipe.mats) do
-				if Free(m[1]) < n * m[2] then
-					all = false
-					herbs = herbs and not m[4]
-				end
+				herbs = herbs and (not m[4] or Free(m[1]) >= n * m[2])
 			end
 			if herbs then
-				ready[name] = all and "ready" or "herbs"
+				ready[name] = "ready"
 				for _, m in ipairs(recipe.mats) do
-					free[m[1]] = math.max(0, Free(m[1]) - n * m[2])
+					if m[4] then
+						free[m[1]] = Free(m[1]) - n * m[2]
+					end
 				end
 			end
 		end
@@ -100,18 +99,17 @@ watch:SetScript("OnEvent", function(self, event)
 	end
 	local now = ns.ReadyItems()
 	if event == "BAG_UPDATE_DELAYED" and self.last then
-		for name, state in pairs(now) do
+		for name in pairs(now) do
 			if not self.last[name] then
-				ns.Print(("|cff5cd673%s: %s|r Right-click it in /hw track to mark it done."):format(name,
-					state == "ready" and "all mats in!" or "all herbs in!"))
+				ns.Print(("|cff5cd673%s: all herbs in!|r Right-click it in /hw track to mark it done."):format(name))
 			end
 		end
 	end
 	self.last = now
 end)
 
--- Tooltip lines for an item's mats: what's left of the goal needs (or one craft, with no goal) against what you have
--- free for it. A done item counts what it set aside.
+-- Tooltip lines for an item's herbs (not vials and the like): what's left of the goal needs (or one craft, with no
+-- goal) against what you have free for it. A done item counts what it set aside.
 function ns.AddMatLines(tt, name)
 	local recipe = ns.RECIPES[name]
 	if not recipe then
@@ -119,13 +117,15 @@ function ns.AddMatLines(tt, name)
 	end
 	local n = CraftsLeft(name)
 	local held, _, taken = ns.SetAside()
-	tt:AddLine(n > 0 and ("Mats for %d more:"):format(n) or "Mats per craft:", unpack(C.accent))
+	tt:AddLine(n > 0 and ("Herbs for %d more:"):format(n) or "Herbs per craft:", unpack(C.accent))
 	for _, m in ipairs(recipe.mats) do
-		local need = math.max(n, 1) * m[2]
-		local have = taken[name] and taken[name][m[1]] or math.max(0, Have(m[1]) - (held[m[1]] or 0))
-		local c = have >= need and C.good or C.warn
-		tt:AddDoubleLine(("|T%s:14|t %s%s"):format(S.ItemIcon(m[1]), m[3], m[4] and "" or " |cff9a9ea8(not a herb)|r"),
-			("%d / %d"):format(math.min(have, need), need), 1, 1, 1, c[1], c[2], c[3])
+		if m[4] then
+			local need = math.max(n, 1) * m[2]
+			local have = taken[name] and taken[name][m[1]] or math.max(0, Have(m[1]) - (held[m[1]] or 0))
+			local c = have >= need and C.good or C.warn
+			tt:AddDoubleLine(("|T%s:14|t %s"):format(S.ItemIcon(m[1]), m[3]),
+				("%d / %d"):format(math.min(have, need), need), 1, 1, 1, c[1], c[2], c[3])
+		end
 	end
 end
 
@@ -277,7 +277,7 @@ local function Build()
 			GameTooltip:AddLine(" ")
 			local state = ns.ReadyItems()[name]
 			if state then
-				GameTooltip:AddLine(state == "ready" and "You have all the mats." or "You have all the herbs; other mats still to get.", unpack(C.good))
+				GameTooltip:AddLine("You have all the herbs.", unpack(C.good))
 			end
 			if ns.IsDone(name) then
 				local _, short = ns.SetAside()
@@ -398,8 +398,7 @@ local function Build()
 			local made = Have(g.id)
 			local done = ns.IsDone(g.name)
 			local tag = done and "|cff5cd673Done|r  "
-				or ready[g.name] == "ready" and "|cff5cd673Ready|r  "
-				or ready[g.name] == "herbs" and "|cff5cd673Herbs in|r  " or ""
+				or ready[g.name] and "|cff5cd673Ready|r  " or ""
 			g.row:SetActive(want ~= nil)
 			g.row.label:SetText(tag .. g.name)
 			g.row.label:SetAlpha(done and 0.7 or 1)

@@ -42,14 +42,14 @@ Set how many of each item you want to make. The tracker adds up every material t
 your bags (and your bank once you've opened it), and shows what's left to gather. Items you've already made count
 toward the goal. Click a herb to start the best loop for it.
 
-When your bags cover an item's goal its row turns green and says **Ready** (or **Herbs in** if a vial or the like is
-still missing), and chat tells you the moment that happens while you farm. Herbs two items share are handed out down
+When you have the herbs for an item's goal its row turns green and says **Ready**, and chat tells you the moment that
+happens while you farm. Only herbs count: vials and the like you buy, so they're left out of Ready and the tooltips. Herbs two items share are handed out down
 the list, so they don't both show ready off the same stack.
 
 Click an item to print what's left to gather for it in chat. Once you've gathered everything for an item, right-click
 it to mark it done: its materials are set aside, and it drops off the gather list. Items that share a herb (Dreamfoil
 goes into the flask, Major Mana Potions and more) then only count what's left after the set-aside, so nothing is
-counted twice. If you use or sell some, the item turns yellow and says what it's short of.
+counted twice. If you use or sell some of its herbs, the item turns yellow and says what it's short of.
 
 The mini tracker (`/hr mini`) is a small window that stays up while you farm. It shows the loop you're on and
 what's still left to gather, and remembers where you put it. Click it for the full tracker; right-click hides it.
