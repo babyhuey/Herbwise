@@ -27,6 +27,10 @@ notice:SetScript("OnEvent", function()
 	if not ns.SPF() then
 		Print(ns.SPF_MISSING)
 	end
+	-- Loops built in game (Build.lua) that were saved, so /hw resume can pick one back up after a reload.
+	if ns.Build then
+		ns.Build.Restore()
+	end
 end)
 
 -- Whether you're in the zone (or a part of it with its own map, like a town).
@@ -374,12 +378,32 @@ function Herbwise_NextStop()
 	end
 end
 
+-- Start a loop now, or when the fight ends: Shortest Path Forever won't take a new route in combat.
+local startWaiter = CreateFrame("Frame")
+startWaiter:SetScript("OnEvent", function(self)
+	self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+	if self.key then
+		Start(self.key)
+		self.key = nil
+	end
+end)
+function ns.StartSoon(key)
+	if InCombatLockdown() then
+		startWaiter.key = key
+		startWaiter:RegisterEvent("PLAYER_REGEN_ENABLED")
+		Print("in combat: starting the loop when the fight ends.")
+	else
+		Start(key)
+	end
+end
+
 BINDING_HEADER_HERBWISE = "Herbwise"
 BINDING_NAME_HERBWISE_NEXT = "Skip to the next herb stop"
 BINDING_NAME_HERBWISE_WINDOW = "Show or hide the Herbwise window"
 BINDING_NAME_HERBWISE_TRACKER = "Show or hide the crafting tracker"
 BINDING_NAME_HERBWISE_MINI = "Show or hide the mini tracker"
 BINDING_NAME_HERBWISE_RESUME = "Resume the last herb loop"
+BINDING_NAME_HERBWISE_PLANNER = "Show or hide Build a loop"
 
 -- For UI.lua.
 ns.OWNER, ns.Print, ns.Start, ns.StartHerb, ns.StartItem, ns.ItemPick = OWNER, Print, Start, StartHerb, StartItem, ItemPick
@@ -425,6 +449,8 @@ SlashCmdList.HERBWISE = function(msg)
 		local zone = info and info.name or tostring(map)
 		marks[#marks + 1] = { map = map, x = x, y = y, zone = zone, at = time() }
 		Print(("marked %s %.1f, %.1f as hard to reach (%d marked). /hw marks lists them, /hw unmark removes the last."):format(zone, x * 100, y * 100, #marks))
+	elseif msg == "build" or msg == "plan" or msg:match("^build ") then
+		ns.PlannerCommand(msg:match("^%a+%s*(.*)$"))
 	elseif msg == "track" or msg == "tracker" or msg == "need" then
 		Herbwise_ToggleTracker()
 	elseif msg == "ui" or msg == "menu" or msg == "show" then
@@ -459,7 +485,16 @@ SlashCmdList.HERBWISE = function(msg)
 			elseif herb then
 				StartHerb(herb)
 			elseif item == nil and herb == nil then
-				Start(msg)
+				-- A herb no ready-made loop has (Kingsblood, say): build one.
+				local known
+				for _, h in ipairs(ns.Build and ns.Build.ORDER or {}) do
+					known = known or h:lower():gsub("[^%a]", "") == msg:gsub("[^%a]", "")
+				end
+				if known then
+					ns.PlannerCommand(msg)
+				else
+					Start(msg)
+				end
 			end
 		end
 	end

@@ -37,6 +37,19 @@ Items whose herbs grow in different zones have more than one loop. Flask of Dist
 Winterspring (Icecap and Black Lotus), Eastern Plaguelands and Burning Steppes (Dreamfoil and Black Lotus). In the
 window, left-click starts the loop for the zone you're in (or the first one) and right-click steps through the others.
 
+## Build a loop
+
+Pick any herbs, from Peacebloom to Black Lotus, and Herbwise works out where to farm them and builds the loop on the
+spot (`/hw build`, or the Build a loop button). It looks at every zone that has those herbs, builds a loop in each the
+same way the ready-made loops were made, and lists the zones best first by herbs passed per minute. Where a ready-made
+loop does as well it uses that one. When no one zone has all your herbs (Icecap and Gromsblood, say) it gives a plan:
+Winterspring for the Icecap, then Felwood for the Gromsblood. **What my goals need** fills in the herbs your tracker
+goals still need and weights them by how many, so the herbs you need most count most.
+
+Laps shorter than 8 minutes are scored as if they took 8, since picked herbs take a while to grow back. Spots you've
+marked hard to reach with `/hw mark` are kept out of built loops. `/hw build icecap, gromsblood` picks and suggests in
+one go, and `/hw <herb>` for a herb no ready-made loop has (Kingsblood, say) opens it too.
+
 ## Crafting tracker
 
 Set how many of each item you want to make. The tracker adds up every material those crafts need, counts what's in
@@ -70,6 +83,7 @@ what's still left to gather, and remembers where you put it. Click it for the fu
 | `/hr <item>` | Start the loop for a crafted item, e.g. `/hr whale` |
 | `/hr next` | Skip to the next stop. In combat it skips once the fight ends |
 | `/hr stop` | End the loop |
+| `/hr build` | Build a loop for any herbs. `/hr build icecap, gromsblood`, or `/hr build goals` for what your goals need |
 | `/hr mark` | Save where you're standing as hard to reach (a herb up a cliff), so the loops can be fixed. `/hr marks` lists them |
 | `/hr resume` | Pick the last loop back up at the stop you were heading to, e.g. after shift-clicking a herb on the map |
 

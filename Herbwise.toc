@@ -10,9 +10,12 @@
 ## X-Website: https://github.com/babyhuey/Herbwise
 
 Routes.lua
+Spawns.lua
 Recipes.lua
 Style.lua
 Herbwise.lua
 UI.lua
 Tracker.lua
 Mini.lua
+Build.lua
+Planner.lua

@@ -14,4 +14,7 @@
 	<Binding name="HERBWISE_RESUME" category="ADDONS">
 		SlashCmdList.HERBWISE("resume")
 	</Binding>
+	<Binding name="HERBWISE_PLANNER" category="ADDONS">
+		Herbwise_TogglePlanner()
+	</Binding>
 </Bindings>
