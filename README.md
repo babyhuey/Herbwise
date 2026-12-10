@@ -37,6 +37,9 @@ Items whose herbs grow in different zones have more than one loop. Flask of Dist
 Winterspring (Icecap and Black Lotus), Eastern Plaguelands and Burning Steppes (Dreamfoil and Black Lotus). In the
 window, left-click starts the loop for the zone you're in (or the first one) and right-click steps through the others.
 
+While a loop runs, Herbwise turns Find Herbs on if it's off (after you die, say). It leaves Find Minerals alone in
+case you picked that on purpose. `/hw tracking off` stops it.
+
 ## Build a loop
 
 Pick any herbs, from Peacebloom to Black Lotus, and Herbwise works out where to farm them and builds the loop on the
@@ -87,6 +90,7 @@ what's still left to gather, and remembers where you put it. Click it for the fu
 | `/hr <item>` | Start the loop for a crafted item, e.g. `/hr whale` |
 | `/hr next` | Skip to the next stop. In combat it skips once the fight ends |
 | `/hr stop` | End the loop |
+| `/hr tracking` | Turn Find Herbs on by itself while a loop runs (on unless you turn it off). `/hr tracking off` stops it |
 | `/hr build` | Build a loop for any herbs. `/hr build icecap, gromsblood`, or `/hr build goals` for what your goals need |
 | `/hr mark` | Save where you're standing as hard to reach (a herb up a cliff), so the loops can be fixed. `/hr marks` lists them |
 | `/hr resume` | Pick the last loop back up at the stop you were heading to, e.g. after shift-clicking a herb on the map |

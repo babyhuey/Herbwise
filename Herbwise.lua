@@ -68,6 +68,41 @@ local function FastestStop(api, route)
 	return pick
 end
 
+-- Find Herbs on while a loop runs, since it's easy to forget (and dying turns it off). Not over Find Minerals, which
+-- you (or a herb/ore rotation like ForeverGather's) picked on purpose, and not in combat, dead or mid-cast, when the
+-- client won't switch. /hw tracking off stops it. Returns true when it turned Find Herbs on.
+local FIND_HERBS, FIND_MINERALS = 2383, 2580
+local function EnsureHerbTracking()
+	if (HerbwiseDB and HerbwiseDB.autoTrack == false) or not (C_Minimap and C_Minimap.GetTrackingInfo and C_Minimap.SetTracking) then
+		return false
+	end
+	if InCombatLockdown() or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player"))
+		or (UnitCastingInfo and UnitCastingInfo("player")) or (UnitChannelInfo and UnitChannelInfo("player")) then
+		return false
+	end
+	local ok, count = pcall(C_Minimap.GetNumTrackingTypes)
+	local herbs
+	for i = 1, ok and count or 0 do
+		local okInfo, info = pcall(C_Minimap.GetTrackingInfo, i)
+		if okInfo and type(info) == "table" then
+			if info.spellID == FIND_HERBS then
+				if info.active then
+					return false
+				end
+				herbs = i
+			elseif info.spellID == FIND_MINERALS and info.active then
+				return false
+			end
+		end
+	end
+	if herbs and pcall(C_Minimap.SetTracking, herbs, true) then
+		Print("turned on Find Herbs.")
+		return true
+	end
+	return false
+end
+ns.EnsureHerbTracking = EnsureHerbTracking
+
 -- startAt: the stop to begin at (resuming); otherwise the one nearest you.
 local function Start(key, startAt)
 	local route = ns.ROUTES[key]
@@ -120,6 +155,7 @@ local function Start(key, startAt)
 		ns.run = { key = key, first = first, n = n }
 		ns.SaveProgress(first)
 		Print(("%s: %d stops, starting at stop %d. /hw stop to end."):format(route.name, n, first))
+		EnsureHerbTracking()
 	else
 		Print("Shortest Path Forever refused the route (in combat, still loading, or its Journey feature is off).")
 	end
@@ -135,12 +171,13 @@ function ns.SaveProgress(stop)
 end
 
 local tracker = CreateFrame("Frame")
-local since = 0
+local since, trackCheck = 0, 0
 tracker:SetScript("OnUpdate", function(_, dt)
 	since = since + dt
 	if since < 1 or not ns.run then
 		return
 	end
+	trackCheck = trackCheck + since
 	since = 0
 	local api = ns.SPF()
 	local index = api and api.CurrentStop and api.CurrentStop(OWNER)
@@ -148,6 +185,10 @@ tracker:SetScript("OnUpdate", function(_, dt)
 		-- CurrentStop counts along the rotated list Start handed over; map it back to the loop's own numbering.
 		local run = ns.run
 		ns.SaveProgress((run.first - 1 + index - 1) % run.n + 1)
+		if trackCheck >= 5 then
+			trackCheck = 0
+			EnsureHerbTracking()
+		end
 	end
 end)
 
@@ -449,6 +490,18 @@ SlashCmdList.HERBWISE = function(msg)
 		local zone = info and info.name or tostring(map)
 		marks[#marks + 1] = { map = map, x = x, y = y, zone = zone, at = time() }
 		Print(("marked %s %.1f, %.1f as hard to reach (%d marked). /hw marks lists them, /hw unmark removes the last."):format(zone, x * 100, y * 100, #marks))
+	elseif msg == "tracking" or msg:match("^tracking ") then
+		HerbwiseDB = HerbwiseDB or {}
+		local arg = msg:match("^tracking%s+(%a+)")
+		if arg == "on" or arg == "off" then
+			HerbwiseDB.autoTrack = arg == "on"
+		elseif not arg then
+			HerbwiseDB.autoTrack = HerbwiseDB.autoTrack == false
+		end
+		Print(HerbwiseDB.autoTrack == false and "won't touch tracking." or "turns on Find Herbs while a loop runs.")
+		if HerbwiseDB.autoTrack ~= false and ns.run then
+			EnsureHerbTracking()
+		end
 	elseif msg == "build" or msg == "plan" or msg:match("^build ") then
 		ns.PlannerCommand(msg:match("^%a+%s*(.*)$"))
 	elseif msg == "track" or msg == "tracker" or msg == "need" then
