@@ -213,10 +213,54 @@ local function ItemPick(name)
 	return pick
 end
 
+-- What to gather for a crafted item, in chat. With a tracker goal set: the totals still left after what you've
+-- made and what you carry. Without one: what a craft takes, what you have and how many crafts that covers.
+local function PrintNeeds(name)
+	local recipe = ns.RECIPES and ns.RECIPES[name]
+	if not recipe then
+		if ITEMS[name] then
+			Print(("%s: %s."):format(name, ITEMS[name].need))
+		end
+		return
+	end
+	local Have = ns.Style and ns.Style.Have or function() return 0 end
+	local want = HerbwiseDB and HerbwiseDB.targets and HerbwiseDB.targets[name]
+	local herbs, other = {}, {}
+	if want and want > 0 then
+		local made = Have(recipe.id)
+		local crafts = math.max(0, math.ceil((want - made) / recipe.makes))
+		if crafts == 0 then
+			Print(("%s: goal of %d reached (%d made). Nothing to gather."):format(name, want, made))
+			return
+		end
+		for _, m in ipairs(recipe.mats) do
+			local need, have = crafts * m[2], Have(m[1])
+			local left = math.max(0, need - have)
+			local text = left == 0 and ("%s done (%d/%d)"):format(m[3], have, need) or ("%d %s (have %d/%d)"):format(left, m[3], have, need)
+			table.insert(m[4] and herbs or other, text)
+		end
+		Print(("%s: %d more to make (goal %d)."):format(name, crafts, want))
+	else
+		local enough
+		for _, m in ipairs(recipe.mats) do
+			local have = Have(m[1])
+			enough = math.min(enough or math.huge, math.floor(have / m[2]))
+			table.insert(m[4] and herbs or other, ("%d %s per craft (have %d)"):format(m[2], m[3], have))
+		end
+		Print(("%s: enough for %d now. Set a goal in /hw track to see totals."):format(name, (enough or 0) * recipe.makes))
+	end
+	if #herbs > 0 then
+		Print("  Gather: " .. table.concat(herbs, ", ") .. ".")
+	end
+	if #other > 0 then
+		Print("  Also need: " .. table.concat(other, ", ") .. ".")
+	end
+end
+
 local function StartItem(name, pick)
 	local item = ITEMS[name]
 	pick = pick or ItemPick(name)
-	Print(("%s: %s."):format(name, item.need))
+	PrintNeeds(name)
 	for _, key in ipairs(item.loops) do
 		if key ~= pick then
 			Print(("also farm %s: /hw %s"):format(ns.ROUTES[key].name, key))
@@ -277,6 +321,7 @@ BINDING_NAME_HERBWISE_RESUME = "Resume the last herb loop"
 
 -- For UI.lua.
 ns.OWNER, ns.Print, ns.Start, ns.StartHerb, ns.StartItem, ns.ItemPick = OWNER, Print, Start, StartHerb, StartItem, ItemPick
+ns.PrintNeeds = PrintNeeds
 ns.HERBS, ns.ITEMS = HERBS, ITEMS
 
 SLASH_HERBWISE1 = "/herbwise"
