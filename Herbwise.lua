@@ -170,6 +170,67 @@ function ns.SaveProgress(stop)
 	end
 end
 
+-- How fast you really gather, for the buy-or-craft comparison in the tracker: herbs you loot while a loop runs, over
+-- the time spent in that loop's zone on loops with that herb (flights there don't count). HerbwiseDB.farm keeps
+-- { secs = { herb = seconds }, got = { herb = count } }.
+local function Farm()
+	HerbwiseDB = HerbwiseDB or {}
+	HerbwiseDB.farm = HerbwiseDB.farm or { secs = {}, got = {} }
+	return HerbwiseDB.farm
+end
+
+local function OnLoop()
+	local api = ns.SPF()
+	local route = ns.run and ns.ROUTES[ns.run.key]
+	return route and api and api.CurrentStop and type(api.CurrentStop(OWNER)) == "number" and InZone(route.map) and route
+end
+
+-- Herbs gathered per hour on your loops, or nil until there's enough to go on (10 minutes and 5 herbs).
+function ns.FarmRate(herb)
+	local f = Farm()
+	local secs, got = f.secs[herb] or 0, f.got[herb] or 0
+	if secs < 600 or got < 5 then
+		return nil
+	end
+	return got / secs * 3600
+end
+
+local function LootPattern(fmt)
+	if not fmt then
+		return nil
+	end
+	local p = fmt:gsub("([%^%$%(%)%.%[%]%*%+%-%?])", "%%%1"):gsub("%%s", "(.+)"):gsub("%%d", "(%%d+)")
+	return "^" .. p .. "$"
+end
+local LOOT_MULTI, LOOT_ONE = LootPattern(LOOT_ITEM_SELF_MULTIPLE), LootPattern(LOOT_ITEM_SELF)
+local herbById
+local looter = CreateFrame("Frame")
+looter:RegisterEvent("CHAT_MSG_LOOT")
+looter:SetScript("OnEvent", function(_, _, msg)
+	if type(msg) ~= "string" or not OnLoop() then
+		return
+	end
+	local link, n
+	if LOOT_MULTI then
+		link, n = msg:match(LOOT_MULTI)
+	end
+	if not link then
+		link = LOOT_ONE and msg:match(LOOT_ONE)
+	end
+	local id = link and tonumber(link:match("item:(%d+)"))
+	if not herbById then
+		herbById = {}
+		for name, itemID in pairs(ns.Style and ns.Style.HERB_IDS or {}) do
+			herbById[itemID] = name
+		end
+	end
+	local herb = id and herbById[id]
+	if herb then
+		local f = Farm()
+		f.got[herb] = (f.got[herb] or 0) + (tonumber(n) or 1)
+	end
+end)
+
 local tracker = CreateFrame("Frame")
 local since, trackCheck = 0, 0
 tracker:SetScript("OnUpdate", function(_, dt)
@@ -178,6 +239,13 @@ tracker:SetScript("OnUpdate", function(_, dt)
 		return
 	end
 	trackCheck = trackCheck + since
+	local route = OnLoop()
+	if route then
+		local f = Farm()
+		for herb in pairs(route.herbs or {}) do
+			f.secs[herb] = (f.secs[herb] or 0) + since
+		end
+	end
 	since = 0
 	local api = ns.SPF()
 	local index = api and api.CurrentStop and api.CurrentStop(OWNER)

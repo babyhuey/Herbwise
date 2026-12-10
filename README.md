@@ -67,6 +67,12 @@ With [TradeSkillMaster](https://tradeskillmaster.com) installed, the Gather list
 take to buy what's still left, at TSM's prices (the vendor price for things like vials, else the auction market
 value, else the lowest buyout), with the total at the bottom. Hover a material for its price each.
 
+The Make list has a **Cheaper** column too: whether crafting an item or buying it is cheaper at TSM prices, and by
+how much each. Hover an item for the detail: what one costs to buy, what its mats cost, and, once you've ridden its
+loops for ten minutes or so, how long farming one takes, what that time saves you an hour against buying, and what
+selling those herbs would make instead. Herbwise measures how fast you gather from the herbs you loot on its loops,
+counting only time spent in the loop's zone.
+
 Click an item to print what's left to gather for it in chat. Once you've gathered everything for an item, right-click
 it to mark it done: its materials are set aside, and it drops off the gather list. Items that share a herb (Dreamfoil
 goes into the flask, Major Mana Potions and more) then only count what's left after the set-aside, so nothing is

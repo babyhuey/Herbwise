@@ -6,7 +6,7 @@ local _, ns = ...
 local S = ns.Style
 local C = S.C
 
-local W, H = 820, 600
+local W, H = 910, 600
 local MAT_ROWS = 17
 local tracker
 
@@ -34,6 +34,93 @@ function ns.Price(id)
 	end
 	local ok, value = pcall(api.GetCustomPriceValue, priceSource, "i:" .. id)
 	return ok and type(value) == "number" and value > 0 and value or nil
+end
+
+-- Buy or craft, at TSM prices, for one of an item: buy = its own price; mats = what the materials for one cost
+-- (herbs and other split out; nil if any has no price); craft = mats < buy. With your measured gathering rate
+-- (ns.FarmRate) also minutes = farming time for one's herbs and perHour = gold an hour that farming saves over buying
+-- (the buy price less the bought mats, over that time).
+function ns.Compare(name)
+	local recipe = ns.RECIPES[name]
+	if not recipe then
+		return nil
+	end
+	local r = { buy = ns.Price(recipe.id), herbs = 0, other = 0, missing = {} }
+	local minutes = 0
+	for _, m in ipairs(recipe.mats) do
+		local per = m[2] / recipe.makes
+		local each = ns.Price(m[1])
+		if each then
+			if m[4] then
+				r.herbs = r.herbs + per * each
+			else
+				r.other = r.other + per * each
+			end
+		else
+			r.missing[#r.missing + 1] = m[3]
+		end
+		if m[4] then
+			local rate = ns.FarmRate and ns.FarmRate(m[3])
+			minutes = minutes and rate and minutes + per / rate * 60 or nil
+		end
+	end
+	if #r.missing == 0 then
+		r.mats = r.herbs + r.other
+	end
+	if r.buy and r.mats then
+		r.craft = r.mats < r.buy
+		r.diff = math.abs(r.buy - r.mats)
+	end
+	r.minutes = minutes and minutes > 0 and minutes or nil
+	if r.minutes and r.buy then
+		r.perHour = (r.buy - r.other) / (r.minutes / 60)
+	end
+	return r
+end
+
+local function CompareLines(tt, name)
+	local r = ns.Compare(name)
+	if not r then
+		return
+	end
+	tt:AddLine(" ")
+	if not TSM_API then
+		tt:AddLine("Install TradeSkillMaster to compare buying with crafting.", unpack(C.dim))
+		return
+	end
+	tt:AddLine("Buy or craft (TSM prices, each):", unpack(C.accent))
+	tt:AddDoubleLine("Buy one", r.buy and ns.Money(r.buy) or "no price", 1, 1, 1, 1, 1, 1)
+	if r.mats then
+		tt:AddDoubleLine("Buy the mats", ns.Money(r.mats), 1, 1, 1, 1, 1, 1)
+		if r.other > 0 then
+			tt:AddDoubleLine("   herbs / the rest", ("%s / %s"):format(ns.Money(r.herbs), ns.Money(r.other)), 0.7, 0.7, 0.7, 0.7, 0.7, 0.7)
+		end
+	else
+		tt:AddDoubleLine("Buy the mats", "no price for " .. table.concat(r.missing, ", "), 1, 1, 1, 0.6, 0.62, 0.66)
+	end
+	if r.diff then
+		if r.craft then
+			tt:AddLine(("Crafting is %s cheaper each."):format(ns.Money(r.diff)), unpack(C.good))
+		else
+			tt:AddLine(("Buying it is %s cheaper each than its mats."):format(ns.Money(r.diff)), unpack(C.warn))
+		end
+	end
+	tt:AddLine(" ")
+	if r.minutes and r.perHour then
+		tt:AddLine("Farming the herbs yourself:", unpack(C.accent))
+		tt:AddDoubleLine("Time for one", ("about %.0f min"):format(math.max(1, r.minutes)), 1, 1, 1, 1, 1, 1)
+		tt:AddDoubleLine("Crafting saves, vs buying", ns.Money(math.max(0, r.perHour)) .. " an hour", 1, 1, 1, 1, 1, 1)
+		if r.mats then
+			local sell = r.herbs / (r.minutes / 60)
+			tt:AddDoubleLine("Selling the herbs instead", ns.Money(sell) .. " an hour", 1, 1, 1, 1, 1, 1)
+			if sell > r.perHour then
+				tt:AddLine("The herbs are worth more than the potion: sell them and buy potions.", unpack(C.warn))
+			end
+		end
+		tt:AddLine("From how fast you've gathered on your loops. Herbs on different loops are added up.", 0.6, 0.62, 0.66, true)
+	else
+		tt:AddLine("Ride its loops a while (10 minutes or so) and this shows how long farming one takes and what that time is worth.", 0.6, 0.62, 0.66, true)
+	end
 end
 
 -- Money, short: 1234g, 12g 34s, 12g, 56s, 7c.
@@ -275,18 +362,21 @@ local function Build()
 	f:SetPoint("CENTER", 40, -20)
 
 	local cardH = H - 60 - 58
-	local leftW = 350
+	local leftW = 440
 	local rightW = W - 32 - 10 - leftW
 
 	-- Left: goals.
 	local make = S.Card(f, leftW, cardH, "Make", 13444)
 	make:SetPoint("TOPLEFT", 16, -60)
 	local hGoal = S.Text(make, "GameFontDisableSmall")
-	hGoal:SetPoint("TOPRIGHT", -62, -14)
+	hGoal:SetPoint("TOPRIGHT", -148, -14)
 	hGoal:SetText("Goal")
 	local hMade = S.Text(make, "GameFontDisableSmall")
-	hMade:SetPoint("TOPRIGHT", -12, -14)
+	hMade:SetPoint("TOPRIGHT", -98, -14)
 	hMade:SetText("Made")
+	local hCheap = S.Text(make, "GameFontDisableSmall")
+	hCheap:SetPoint("TOPRIGHT", -12, -14)
+	hCheap:SetText("Cheaper")
 
 	local names = {}
 	for name in pairs(ns.RECIPES) do
@@ -299,12 +389,13 @@ local function Build()
 		local recipe = ns.RECIPES[name]
 		local row = S.Chip(make, leftW - 20, ROW_H, name, S.ItemIcon(recipe.id))
 		row:SetPoint("TOPLEFT", 10, -(make.top + (i - 1) * (ROW_H + ROW_GAP)))
-		row.label:SetPoint("RIGHT", row, "RIGHT", -150, 0)
+		row.label:SetPoint("RIGHT", row, "RIGHT", -240, 0)
 		row:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetItemByID(recipe.id)
 			GameTooltip:AddLine(" ")
 			ns.AddMatLines(GameTooltip, name)
+			CompareLines(GameTooltip, name)
 			GameTooltip:AddLine(" ")
 			local state = ns.ReadyItems()[name]
 			if state then
@@ -336,9 +427,13 @@ local function Build()
 		local goal = GoalBox(row, name, function()
 			f.Refresh()
 		end)
-		goal:SetPoint("RIGHT", -48, 0)
+		goal:SetPoint("RIGHT", -134, 0)
 		row.note:ClearAllPoints()
-		row.note:SetPoint("RIGHT", -10, 0)
+		row.note:SetPoint("RIGHT", -96, 0)
+		row.cheap = S.Text(row, "GameFontHighlightSmall")
+		row.cheap:SetPoint("RIGHT", -10, 0)
+		row.cheap:SetWidth(80)
+		row.cheap:SetJustifyH("RIGHT")
 		row.note:SetWidth(34)
 		row.note:SetJustifyH("RIGHT")
 		goalRows[i] = { name = name, row = row, goal = goal, id = recipe.id }
@@ -450,6 +545,12 @@ local function Build()
 				g.row.bar:SetColorTexture(unpack(short[g.name] and C.warn or C.good))
 			elseif ready[g.name] then
 				g.row.bar:SetColorTexture(unpack(C.good))
+			end
+			local cmp = ns.Compare(g.name)
+			if cmp and cmp.diff then
+				g.row.cheap:SetText(cmp.craft and ("|cff5cd673Craft|r " .. ns.Money(cmp.diff)) or ("|cffffc84dBuy|r " .. ns.Money(cmp.diff)))
+			else
+				g.row.cheap:SetText(TSM_API and "|cff9a9ea8-|r" or "")
 			end
 			if want and made >= want then
 				g.row:SetNote(tostring(made), C.good)
