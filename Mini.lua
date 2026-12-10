@@ -1,11 +1,13 @@
 -- The mini tracker: a small window that stays up while you farm, showing the loop you're on and what's still
 -- left to gather for your tracker goals. Counts read "have / need". It remembers whether it's open and where you put it.
--- /hr mini (or the button in the tracker / a key binding) shows or hides it. Drag to move; click it for the full tracker.
+-- /hr mini or /hr farm (or the button in the tracker / a key binding) shows or hides it. Drag to move; click it for the
+-- full tracker. Buttons along the bottom: the main window, the tracker, skip to the next stop, resume the last loop.
 local _, ns = ...
 local S = ns.Style
 local C = S.C
 
-local W, ROW_H, PAD = 210, 16, 8
+local W, ROW_H, PAD = 232, 16, 8
+local BAR_H = 22
 local MAX_ROWS = 14
 local mini
 
@@ -74,6 +76,40 @@ local function Build()
 		rows[i] = { icon = icon, name = name, count = count }
 	end
 
+	-- The button bar.
+	local gap = 4
+	local bw = (W - 2 * PAD - 3 * gap) / 4
+	local function Small(text, color, tip, onClick)
+		local b = S.Button(f, text, bw, function()
+			onClick()
+			f.Refresh()
+		end, color)
+		b:SetHeight(BAR_H)
+		b:SetScript("OnEnter", function(self)
+			GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+			GameTooltip:AddLine(tip, 1, 1, 1)
+			GameTooltip:Show()
+		end)
+		b:SetScript("OnLeave", GameTooltip_Hide)
+		return b
+	end
+	local window = Small("Window", nil, "Open the Herbwise window", function()
+		Herbwise_ToggleWindow()
+	end)
+	window:SetPoint("BOTTOMLEFT", PAD, PAD)
+	local track = Small("Tracker", nil, "Open the crafting tracker", function()
+		Herbwise_ToggleTracker()
+	end)
+	track:SetPoint("LEFT", window, "RIGHT", gap, 0)
+	local nextStop = Small("Next", C.accent, "Skip to the next stop", function()
+		Herbwise_NextStop()
+	end)
+	nextStop:SetPoint("LEFT", track, "RIGHT", gap, 0)
+	local resume = Small("Resume", C.accent, "Pick the last loop back up where you left off", function()
+		ns.Resume()
+	end)
+	resume:SetPoint("LEFT", nextStop, "RIGHT", gap, 0)
+
 	local function Row(i, top)
 		local r = rows[i]
 		r.icon:ClearAllPoints()
@@ -90,15 +126,17 @@ local function Build()
 		local api = ShortestPathForever and ShortestPathForever.API
 		local index = api and api.CurrentStop and api.CurrentStop(ns.OWNER)
 		local running = type(index) == "number"
+		local saved = HerbwiseDB and HerbwiseDB.resume and ns.ROUTES[HerbwiseDB.resume.key]
+		nextStop:SetEnabled(running)
+		resume:SetEnabled(not running and saved ~= nil)
 		if running then
 			local name = ns.current or "Herb loop"
 			loop:SetText("|cff4fd1c5>|r " .. (name:match("^(.-):") or name))
 		else
-			local saved = HerbwiseDB and HerbwiseDB.resume and ns.ROUTES[HerbwiseDB.resume.key]
 			if not ns.SPF() then
 				loop:SetText("|cffffc84dLoops need Shortest Path Forever|r")
 			elseif saved then
-				loop:SetText("|cff9a9ea8Paused: " .. (saved.name:match("^(.-):") or saved.name) .. " · /hw resume|r")
+				loop:SetText("|cff9a9ea8Paused: " .. (saved.name:match("^(.-):") or saved.name) .. "|r")
 			else
 				loop:SetText("|cff9a9ea8No loop running|r")
 			end
@@ -168,7 +206,7 @@ local function Build()
 		else
 			crafts:SetText(("%d herbs · %d to craft"):format(herbsLeft, total))
 		end
-		f:SetHeight(top + math.max(1, shown) * ROW_H + PAD - 2)
+		f:SetHeight(top + math.max(1, shown) * ROW_H + PAD + BAR_H + 4)
 	end
 
 	f:SetScript("OnClick", function(_, mouse)
@@ -182,7 +220,7 @@ local function Build()
 		GameTooltip:SetOwner(self, "ANCHOR_LEFT")
 		GameTooltip:AddLine("Herbwise", 1, 1, 1)
 		GameTooltip:AddLine("Click: full tracker. Right-click: hide. Drag to move.", nil, nil, nil, true)
-		GameTooltip:AddLine("/hw mini shows it again.", 0.6, 0.6, 0.6)
+		GameTooltip:AddLine("/hw farm shows it again.", 0.6, 0.6, 0.6)
 		GameTooltip:Show()
 	end)
 	f:SetScript("OnLeave", GameTooltip_Hide)
@@ -204,6 +242,7 @@ local function Build()
 		end
 	end)
 	f:SetScript("OnShow", f.Refresh)
+	f:Hide() -- new frames start shown; the toggle and the login restore decide
 	return f
 end
 

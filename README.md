@@ -72,8 +72,9 @@ it to mark it done: its materials are set aside, and it drops off the gather lis
 goes into the flask, Major Mana Potions and more) then only count what's left after the set-aside, so nothing is
 counted twice. If you use or sell some of its herbs, the item turns yellow and says what it's short of.
 
-The mini tracker (`/hr mini`) is a small window that stays up while you farm. It shows the loop you're on and
-what's still left to gather, and remembers where you put it. Click it for the full tracker; right-click hides it.
+The mini tracker (`/hr farm` or `/hr mini`) is a small window that stays up while you farm. It shows the loop you're
+on and what's still left to gather, and remembers where you put it. Buttons along the bottom open the main window and
+the tracker, skip to the next stop and resume the last loop. Click it for the full tracker; right-click hides it.
 
 ## Commands
 
@@ -84,7 +85,7 @@ what's still left to gather, and remembers where you put it. Click it for the fu
 | `/hr` | Start the loop for the zone you're in, or open the window |
 | `/hr ui` | Open the window |
 | `/hr track` | Open the crafting tracker |
-| `/hr mini` | Show or hide the mini tracker |
+| `/hr farm` | Show or hide the mini tracker, with buttons for the window, the tracker, next stop and resume (`/hr mini` too) |
 | `/hr <zone>` | Start a zone's loop, e.g. `/hr winterspring` |
 | `/hr <herb>` | Start the best loop for a herb, e.g. `/hr black lotus` |
 | `/hr <item>` | Start the loop for a crafted item, e.g. `/hr whale` |

@@ -458,7 +458,7 @@ SlashCmdList.HERBWISE = function(msg)
 	msg = (msg or ""):lower():match("^%s*(.-)%s*$")
 	if msg == "next" or msg == "skip" then
 		Herbwise_NextStop()
-	elseif msg == "mini" then
+	elseif msg == "mini" or msg == "farm" then
 		Herbwise_ToggleMini()
 	elseif msg == "resume" or msg == "continue" or msg == "back" then
 		ns.Resume()
