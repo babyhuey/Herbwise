@@ -227,23 +227,25 @@ watch:SetScript("OnEvent", function(self, event)
 	lastReady = now
 end)
 
--- Tooltip lines for an item's herbs (not vials and the like): what's left of the goal needs (or one craft, with no
--- goal) against what you have free for it. A done item counts what it set aside.
-function ns.AddMatLines(tt, name)
+-- Tooltip lines for an item's herbs: what's left of the goal needs (or one craft, with no goal) against what you have
+-- free for it. A done item counts what it set aside. With all, the other mats too (vials and the like), dimmed.
+function ns.AddMatLines(tt, name, all)
 	local recipe = ns.RECIPES[name]
 	if not recipe then
 		return
 	end
 	local n = CraftsLeft(name)
 	local held, _, taken = ns.SetAside()
-	tt:AddLine(n > 0 and ("Herbs for %d more:"):format(n) or "Herbs per craft:", unpack(C.accent))
+	local what = all and "Mats" or "Herbs"
+	tt:AddLine(n > 0 and ("%s for %d more:"):format(what, n) or ("%s per craft:"):format(what), unpack(C.accent))
 	for _, m in ipairs(recipe.mats) do
-		if m[4] then
+		if m[4] or all then
 			local need = math.max(n, 1) * m[2]
 			local have = taken[name] and taken[name][m[1]] or math.max(0, Have(m[1]) - (held[m[1]] or 0))
-			local c = have >= need and C.good or C.warn
+			local c = have >= need and C.good or (m[4] and C.warn or C.dim)
+			local shade = m[4] and 1 or 0.7
 			tt:AddDoubleLine(("|T%s:14|t %s"):format(S.ItemIcon(m[1]), m[3]),
-				("%d / %d"):format(math.min(have, need), need), 1, 1, 1, c[1], c[2], c[3])
+				("%d / %d"):format(math.min(have, need), need), shade, shade, shade, c[1], c[2], c[3])
 		end
 	end
 end

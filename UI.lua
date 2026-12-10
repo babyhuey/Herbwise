@@ -88,7 +88,7 @@ local function Build()
 				Tooltip(self, e.label, e.tooltip())
 				if e.mats then
 					GameTooltip:AddLine(" ")
-					ns.AddMatLines(GameTooltip, e.mats)
+					ns.AddMatLines(GameTooltip, e.mats, true)
 					GameTooltip:Show()
 				end
 			end)
