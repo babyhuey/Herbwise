@@ -140,6 +140,7 @@ local ITEMS = {
 	["Greater Fire Protection Potion"] = { loops = { "az_dreamfoil" }, need = "1 Dreamfoil, 1 Elemental Fire (not a herb)" },
 	["Sage's Tea"] = { loops = { "ws_silversage" }, need = "2 Mountain Silversage, 1 Morning Glory Dew (not a herb)" },
 	["Lesser Mana Oil"] = { loops = { "az_lotus" }, need = "1 Purple Lotus, 1 Dream Dust (not a herb)" },
+	["Elixir of Greater Fortitude"] = { loops = { "hint_sungrass", "az_mender" }, need = "4 Sungrass, 1 Crystal Vial" },
 	["Greater Mana Potion"] = { loops = { "swamp_gmp" }, need = "1 Khadgar's Whisker, 1 Goldthorn" },
 }
 for herb, keys in pairs(HERBS) do

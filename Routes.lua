@@ -453,6 +453,27 @@ ns.ROUTES = {
 			{ 0.6503, 0.4799, "Herb area" }, -- 38
 		},
 	},
+	hint_sungrass = {
+		name = "The Hinterlands: Sungrass only",
+		map = 1425,
+		item = true, -- made for one crafted item: /hr <item>, not zone or herb lookups
+		herbs = { ["Sungrass"] = 117 },
+		stops = {
+			{ 0.2938, 0.6470, "Herb area" }, -- 1
+			{ 0.3652, 0.5890, "Herb area" }, -- 2
+			{ 0.4338, 0.6692, "Herb area" }, -- 3
+			{ 0.5809, 0.5220, "Herb area" }, -- 4
+			{ 0.7200, 0.6462, "Herb area" }, -- 5
+			{ 0.7559, 0.5111, "Herb area" }, -- 6
+			{ 0.5335, 0.4235, "Herb area" }, -- 7
+			{ 0.5382, 0.4724, "Herb area" }, -- 8
+			{ 0.4613, 0.5558, "Herb area" }, -- 9
+			{ 0.4119, 0.4694, "Herb area" }, -- 10
+			{ 0.3436, 0.4685, "Herb area" }, -- 11
+			{ 0.3668, 0.5190, "Herb area" }, -- 12
+			{ 0.2849, 0.5394, "Herb area" }, -- 13
+		},
+	},
 	ws_silversage = {
 		name = "Winterspring: Mountain Silversage only",
 		map = 1452,

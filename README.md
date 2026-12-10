@@ -30,7 +30,7 @@ Black Lotus spawn. A loop starts at the stop nearest you.
 
 Crafted items get their own shorter loops that only visit the herbs that item needs: Flask of Distilled Wisdom,
 Greater Cleric's Elixir, Greater Mageblood Elixir, Elixir of the Whale, Major Mana Potion, Major Mender's Potion,
-Greater Fire Protection Potion, Sage's Tea, Lesser Mana Oil and Greater Mana Potion.
+Greater Fire Protection Potion, Sage's Tea, Lesser Mana Oil, Greater Mana Potion and Elixir of Greater Fortitude.
 
 Items whose herbs grow in different zones have more than one loop. Flask of Distilled Wisdom, for example, has
 Winterspring (Icecap and Black Lotus), Eastern Plaguelands and Burning Steppes (Dreamfoil and Black Lotus). In the

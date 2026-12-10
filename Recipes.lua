@@ -12,5 +12,6 @@ ns.RECIPES = {
 	["Greater Fire Protection Potion"] = { id = 13457, makes = 1, mats = { { 7068, 1, "Elemental Fire", false }, { 13463, 1, "Dreamfoil", true }, { 8925, 1, "Crystal Vial", false } } },
 	["Sage's Tea"] = { id = 249870, makes = 1, mats = { { 8766, 1, "Morning Glory Dew", false }, { 13465, 2, "Mountain Silversage", true } } },
 	["Lesser Mana Oil"] = { id = 20747, makes = 1, mats = { { 11176, 1, "Dream Dust", false }, { 8831, 1, "Purple Lotus", true }, { 8925, 1, "Crystal Vial", false } } },
+	["Elixir of Greater Fortitude"] = { id = 250335, makes = 1, mats = { { 8838, 4, "Sungrass", true }, { 8925, 1, "Crystal Vial", false } } },
 	["Greater Mana Potion"] = { id = 6149, makes = 1, mats = { { 3358, 1, "Khadgar's Whisker", true }, { 3821, 1, "Goldthorn", true }, { 3372, 1, "Leaded Vial", false } } },
 }
