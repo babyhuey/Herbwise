@@ -86,6 +86,11 @@ local function Build()
 			end)
 			chip:SetScript("OnEnter", function(self)
 				Tooltip(self, e.label, e.tooltip())
+				if e.mats then
+					GameTooltip:AddLine(" ")
+					ns.AddMatLines(GameTooltip, e.mats)
+					GameTooltip:Show()
+				end
 			end)
 			chip:SetScript("OnLeave", GameTooltip_Hide)
 			chip.refresh = e.refresh
@@ -101,6 +106,7 @@ local function Build()
 		items[#items + 1] = {
 			label = name,
 			icon = S.ItemIcon(recipe and recipe.id),
+			mats = recipe and name,
 			onClick = function(mouse)
 				local pick = ns.ItemPick(name)
 				if mouse == "RightButton" and #item.loops > 1 then

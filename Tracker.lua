@@ -37,7 +37,7 @@ end
 -- counted twice: the rest only see what's left over. Returns item ID -> count set aside, and done item -> the
 -- materials it's short of (you've used or sold some since), e.g. { "2 Black Lotus" }.
 function ns.SetAside()
-	local db, held, short = DB(), {}, {}
+	local db, held, short, taken = DB(), {}, {}, {}
 	for _, name in ipairs(Sorted(db.done)) do
 		local recipe, n = ns.RECIPES[name], ns.RECIPES[name] and CraftsLeft(name) or 0
 		if n == 0 then
@@ -47,6 +47,8 @@ function ns.SetAside()
 				local id, need = m[1], n * m[2]
 				local take = math.min(need, math.max(0, Have(id) - (held[id] or 0)))
 				held[id] = (held[id] or 0) + take
+				taken[name] = taken[name] or {}
+				taken[name][id] = take
 				if take < need then
 					short[name] = short[name] or {}
 					table.insert(short[name], ("%d %s"):format(need - take, m[3]))
@@ -54,7 +56,7 @@ function ns.SetAside()
 			end
 		end
 	end
-	return held, short
+	return held, short, taken
 end
 
 -- Items whose materials you now have, without marking them: name -> "ready" (everything) or "herbs" (the herbs,
@@ -107,6 +109,25 @@ watch:SetScript("OnEvent", function(self, event)
 	end
 	self.last = now
 end)
+
+-- Tooltip lines for an item's mats: what's left of the goal needs (or one craft, with no goal) against what you have
+-- free for it. A done item counts what it set aside.
+function ns.AddMatLines(tt, name)
+	local recipe = ns.RECIPES[name]
+	if not recipe then
+		return
+	end
+	local n = CraftsLeft(name)
+	local held, _, taken = ns.SetAside()
+	tt:AddLine(n > 0 and ("Mats for %d more:"):format(n) or "Mats per craft:", unpack(C.accent))
+	for _, m in ipairs(recipe.mats) do
+		local need = math.max(n, 1) * m[2]
+		local have = taken[name] and taken[name][m[1]] or math.max(0, Have(m[1]) - (held[m[1]] or 0))
+		local c = have >= need and C.good or C.warn
+		tt:AddDoubleLine(("|T%s:14|t %s%s"):format(S.ItemIcon(m[1]), m[3], m[4] and "" or " |cff9a9ea8(not a herb)|r"),
+			("%d / %d"):format(math.min(have, need), need), 1, 1, 1, c[1], c[2], c[3])
+	end
+end
 
 function ns.IsDone(name)
 	return DB().done[name] and CraftsLeft(name) > 0 or false
@@ -251,6 +272,8 @@ local function Build()
 		row:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetItemByID(recipe.id)
+			GameTooltip:AddLine(" ")
+			ns.AddMatLines(GameTooltip, name)
 			GameTooltip:AddLine(" ")
 			local state = ns.ReadyItems()[name]
 			if state then
