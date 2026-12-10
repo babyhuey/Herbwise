@@ -29,6 +29,41 @@ notice:SetScript("OnEvent", function()
 	end
 end)
 
+-- Whether you're in the zone (or a part of it with its own map, like a town).
+local function InZone(map)
+	local here = C_Map.GetBestMapForUnit("player")
+	for _ = 1, 5 do
+		if not here or here == 0 then
+			return false
+		elseif here == map then
+			return true
+		end
+		local info = C_Map.GetMapInfo and C_Map.GetMapInfo(here)
+		here = info and info.parentMapID
+	end
+	return false
+end
+
+-- The stop quickest to reach from where you are, by Shortest Path's travel estimate (flights, boats, portals),
+-- or nil when it can't say (loading, combat, an old version).
+local function FastestStop(api, route)
+	if not api.Estimate then
+		return nil
+	end
+	local best, pick
+	local began = debugprofilestop()
+	for i, s in ipairs(route.stops) do
+		local ok, seconds = pcall(api.Estimate, "player", nil, nil, route.map, s[1], s[2])
+		if ok and type(seconds) == "number" and (not best or seconds < best) then
+			best, pick = seconds, i
+		end
+		if debugprofilestop() - began > 400 then
+			break -- a slow planner shouldn't hang the click; the best so far will do
+		end
+	end
+	return pick
+end
+
 -- startAt: the stop to begin at (resuming); otherwise the one nearest you.
 local function Start(key, startAt)
 	local route = ns.ROUTES[key]
@@ -48,11 +83,15 @@ local function Start(key, startAt)
 		Print(ns.SPF_MISSING)
 		return
 	end
-	-- Begin at the stop nearest the player, keeping the loop's order.
+	-- Begin at the stop nearest the player, keeping the loop's order. From outside the zone, the stop that's quickest
+	-- to get to instead: Shortest Path's estimate counts flights, so that's the one by the flight point you'd land at.
 	local first = 1
 	local pos = not startAt and C_Map.GetPlayerMapPosition(route.map, "player")
+	local far = not startAt and not InZone(route.map) and FastestStop(api, route)
 	if startAt and route.stops[startAt] then
 		first = startAt
+	elseif far then
+		first = far
 	elseif pos then
 		local px, py = pos:GetXY()
 		local best
