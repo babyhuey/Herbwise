@@ -223,23 +223,42 @@ local function PrintNeeds(name)
 		end
 		return
 	end
-	local Have = ns.Style and ns.Style.Have or function() return 0 end
+	local Bags = ns.Style and ns.Style.Have or function() return 0 end
+	-- What's free for this item: your bags less what done items have set aside (see Tracker.lua).
+	local held, short = {}, {}
+	if ns.SetAside then
+		held, short = ns.SetAside()
+	end
+	local function Have(id)
+		return math.max(0, Bags(id) - (held[id] or 0))
+	end
 	local want = HerbwiseDB and HerbwiseDB.targets and HerbwiseDB.targets[name]
-	local herbs, other = {}, {}
+	local herbs, other, ready = {}, {}, false
+	if ns.IsDone and ns.IsDone(name) then
+		if short[name] then
+			Print(("%s: marked done, but short %s."):format(name, table.concat(short[name], ", ")))
+		else
+			Print(("%s: done, mats set aside. Right-click it in /hw track to undo."):format(name))
+		end
+		return
+	end
 	if want and want > 0 then
-		local made = Have(recipe.id)
+		local made = Bags(recipe.id)
 		local crafts = math.max(0, math.ceil((want - made) / recipe.makes))
 		if crafts == 0 then
 			Print(("%s: goal of %d reached (%d made). Nothing to gather."):format(name, want, made))
 			return
 		end
+		local missing = false
 		for _, m in ipairs(recipe.mats) do
 			local need, have = crafts * m[2], Have(m[1])
 			local left = math.max(0, need - have)
+			missing = missing or (m[4] and left > 0)
 			local text = left == 0 and ("%s done (%d/%d)"):format(m[3], have, need) or ("%d %s (have %d/%d)"):format(left, m[3], have, need)
 			table.insert(m[4] and herbs or other, text)
 		end
 		Print(("%s: %d more to make (goal %d)."):format(name, crafts, want))
+		ready = not missing
 	else
 		local enough
 		for _, m in ipairs(recipe.mats) do
@@ -254,6 +273,9 @@ local function PrintNeeds(name)
 	end
 	if #other > 0 then
 		Print("  Also need: " .. table.concat(other, ", ") .. ".")
+	end
+	if ready then
+		Print("  All its herbs are in. Right-click it in /hw track to mark it done and set them aside.")
 	end
 end
 

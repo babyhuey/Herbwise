@@ -13,20 +13,83 @@ local tracker
 local function DB()
 	HerbwiseDB = HerbwiseDB or {}
 	HerbwiseDB.targets = HerbwiseDB.targets or {}
+	HerbwiseDB.done = HerbwiseDB.done or {}
 	return HerbwiseDB
 end
 
 local Have = S.Have
 
--- What's left to make, and the materials it takes against what you have.
+local function Sorted(list)
+	local names = {}
+	for name in pairs(list) do
+		names[#names + 1] = name
+	end
+	table.sort(names)
+	return names
+end
+
+local function CraftsLeft(name)
+	local recipe, want = ns.RECIPES[name], DB().targets[name] or 0
+	return want > 0 and math.max(0, math.ceil((want - Have(recipe.id)) / recipe.makes)) or 0
+end
+
+-- Items marked done ("set aside") claim their materials out of your bags first, so herbs two items share aren't
+-- counted twice: the rest only see what's left over. Returns item ID -> count set aside, and done item -> the
+-- materials it's short of (you've used or sold some since), e.g. { "2 Black Lotus" }.
+function ns.SetAside()
+	local db, held, short = DB(), {}, {}
+	for _, name in ipairs(Sorted(db.done)) do
+		local recipe, n = ns.RECIPES[name], ns.RECIPES[name] and CraftsLeft(name) or 0
+		if n == 0 then
+			db.done[name] = nil -- made them all, or the goal's gone
+		else
+			for _, m in ipairs(recipe.mats) do
+				local id, need = m[1], n * m[2]
+				local take = math.min(need, math.max(0, Have(id) - (held[id] or 0)))
+				held[id] = (held[id] or 0) + take
+				if take < need then
+					short[name] = short[name] or {}
+					table.insert(short[name], ("%d %s"):format(need - take, m[3]))
+				end
+			end
+		end
+	end
+	return held, short
+end
+
+function ns.IsDone(name)
+	return DB().done[name] and CraftsLeft(name) > 0 or false
+end
+
+function ns.ToggleDone(name)
+	local db = DB()
+	if db.done[name] then
+		db.done[name] = nil
+		ns.Print(("%s is back on the gather list."):format(name))
+	elseif CraftsLeft(name) == 0 then
+		ns.Print(("%s: set a goal first."):format(name))
+	else
+		db.done[name] = true
+		local _, short = ns.SetAside()
+		if short[name] then
+			ns.Print(("%s marked done, but you're short %s."):format(name, table.concat(short[name], ", ")))
+		else
+			ns.Print(("%s marked done: its mats are set aside and it's off the gather list."):format(name))
+		end
+	end
+end
+
+-- What's left to make, and the materials it takes against what you have (less what done items set aside).
+-- Done items still count in crafts (you've yet to make them) but not in the materials.
 function ns.TrackerTotals()
 	local targets, crafts, mats, order = DB().targets, {}, {}, {}
+	local held = ns.SetAside()
 	for name, recipe in pairs(ns.RECIPES) do
 		local want = targets[name] or 0
 		if want > 0 then
-			local n = math.max(0, math.ceil((want - Have(recipe.id)) / recipe.makes))
+			local n = CraftsLeft(name)
 			crafts[name] = n
-			for _, m in ipairs(recipe.mats) do
+			for _, m in ipairs(DB().done[name] and {} or recipe.mats) do
 				local id, qty, matName, isHerb = m[1], m[2], m[3], m[4]
 				if not mats[id] then
 					mats[id] = { id = id, name = matName, herb = isHerb, need = 0 }
@@ -37,7 +100,7 @@ function ns.TrackerTotals()
 		end
 	end
 	for _, m in ipairs(order) do
-		m.have = Have(m.id)
+		m.have = math.max(0, Have(m.id) - (held[m.id] or 0))
 		m.left = math.max(0, m.need - m.have)
 	end
 	-- Herbs first, then what's still missing, then by name.
@@ -137,13 +200,29 @@ local function Build()
 		row:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetItemByID(recipe.id)
-			GameTooltip:AddLine("Click to print what to gather in chat.", unpack(C.accent))
+			GameTooltip:AddLine(" ")
+			if ns.IsDone(name) then
+				local _, short = ns.SetAside()
+				GameTooltip:AddLine("Done: its mats are set aside.", unpack(C.good))
+				if short[name] then
+					GameTooltip:AddLine("Short " .. table.concat(short[name], ", ") .. ".", unpack(C.warn))
+				end
+			end
+			GameTooltip:AddLine("|cffffd100Click|r: print what to gather in chat.", 1, 1, 1)
+			GameTooltip:AddLine("|cffffd100Right-click|r: mark done once you've gathered its mats. They're set aside, so items sharing a herb don't count them twice.", 1, 1, 1, true)
 			GameTooltip:Show()
 		end)
 		row:SetScript("OnLeave", GameTooltip_Hide)
-		row:SetScript("OnClick", function()
+		row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+		row:SetScript("OnClick", function(self, mouse)
 			S.Click()
-			ns.PrintNeeds(name)
+			if mouse == "RightButton" then
+				ns.ToggleDone(name)
+				f.Refresh()
+				self:GetScript("OnEnter")(self)
+			else
+				ns.PrintNeeds(name)
+			end
 		end)
 		local goal = GoalBox(row, name, function()
 			f.Refresh()
@@ -213,9 +292,10 @@ local function Build()
 	summary:SetPoint("BOTTOMLEFT", 18, 30)
 	local bank = S.Text(f, "GameFontDisableSmall")
 	bank:SetPoint("BOTTOMLEFT", 18, 14)
-	bank:SetText("Bank counts once you've opened your bank this session. Items you've made count toward the goal.")
+	bank:SetText("Bank counts once you've opened your bank. Right-click an item to mark it done once its mats are in.")
 	local clear = S.Button(f, "Clear goals", 100, function()
 		wipe(DB().targets)
+		wipe(DB().done)
 		f.Refresh()
 	end, C.dim)
 	clear:SetPoint("BOTTOMRIGHT", -16, 16)
@@ -229,13 +309,20 @@ local function Build()
 			ns.RefreshMini()
 		end
 		local targets = DB().targets
+		local _, short = ns.SetAside()
 		for _, g in ipairs(goalRows) do
 			local want = targets[g.name]
 			if not g.goal.box:HasFocus() then
 				g.goal.box:SetText(want and tostring(want) or "")
 			end
 			local made = Have(g.id)
+			local done = ns.IsDone(g.name)
 			g.row:SetActive(want ~= nil)
+			g.row.label:SetText(done and ("|cff5cd673Done|r  " .. g.name) or g.name)
+			g.row.label:SetAlpha(done and 0.7 or 1)
+			if done then
+				g.row.bar:SetColorTexture(unpack(short[g.name] and C.warn or C.good))
+			end
 			if want and made >= want then
 				g.row:SetNote(tostring(made), C.good)
 			else
