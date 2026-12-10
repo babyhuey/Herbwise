@@ -6,7 +6,7 @@ local _, ns = ...
 local S = ns.Style
 local C = S.C
 
-local W, H = 740, 600
+local W, H = 820, 600
 local MAT_ROWS = 17
 local tracker
 
@@ -18,6 +18,37 @@ local function DB()
 end
 
 local Have = S.Have
+
+-- Prices from TradeSkillMaster, when it's loaded: the vendor price for things a vendor sells (vials), else the
+-- auction market value, else the lowest buyout. nil without TSM or without data for the item.
+local PRICE = "first(vendorbuy, dbmarket, dbminbuyout)"
+local priceSource
+function ns.Price(id)
+	local api = TSM_API
+	if not (api and api.GetCustomPriceValue) then
+		return nil
+	end
+	if not priceSource then
+		local ok, valid = pcall(api.IsCustomPriceValid, PRICE)
+		priceSource = ok and valid and PRICE or "dbmarket"
+	end
+	local ok, value = pcall(api.GetCustomPriceValue, priceSource, "i:" .. id)
+	return ok and type(value) == "number" and value > 0 and value or nil
+end
+
+-- Money, short: 1234g, 12g 34s, 12g, 56s, 7c.
+function ns.Money(copper)
+	copper = math.floor(copper + 0.5)
+	local g, sv, c = math.floor(copper / 10000), math.floor(copper % 10000 / 100), copper % 100
+	if g >= 100 or (g > 0 and sv == 0) then
+		return ("%d|cffffd100g|r"):format(g)
+	elseif g > 0 then
+		return ("%d|cffffd100g|r %d|cffc7c7cfs|r"):format(g, sv)
+	elseif sv > 0 then
+		return ("%d|cffc7c7cfs|r"):format(sv)
+	end
+	return ("%d|cffeda55fc|r"):format(c)
+end
 
 local function Sorted(list)
 	local names = {}
@@ -316,7 +347,7 @@ local function Build()
 	-- Right: materials.
 	local gather = S.Card(f, rightW, cardH, "Gather", 13463)
 	gather:SetPoint("TOPRIGHT", -16, -60)
-	local cols = { { "Need", -112 }, { "Have", -62 }, { "Left", -12 } }
+	local cols = { { "Need", -172 }, { "Have", -127 }, { "Left", -82 }, { "Cost", -12 } }
 	for _, c in ipairs(cols) do
 		local t = S.Text(gather, "GameFontDisableSmall")
 		t:SetPoint("TOPRIGHT", c[2], -14)
@@ -327,16 +358,19 @@ local function Build()
 	for i = 1, MAT_ROWS do
 		local b = S.Chip(gather, rightW - 20, MAT_H, "", nil)
 		b:SetPoint("TOPLEFT", 10, -(gather.top + (i - 1) * (MAT_H + MAT_GAP)))
-		b.label:SetPoint("RIGHT", b, "RIGHT", -150, 0)
+		b.label:SetPoint("RIGHT", b, "RIGHT", -210, 0)
 		-- Progress fill behind the row.
 		b.fill = b:CreateTexture(nil, "BORDER")
 		b.fill:SetPoint("TOPLEFT", 3, 0)
 		b.fill:SetPoint("BOTTOMLEFT", 3, 0)
 		b.need = S.Text(b, "GameFontHighlightSmall")
-		b.need:SetPoint("RIGHT", -112, 0)
+		b.need:SetPoint("RIGHT", -172, 0)
 		b.have = S.Text(b, "GameFontHighlightSmall")
-		b.have:SetPoint("RIGHT", -62, 0)
-		b.note:SetPoint("RIGHT", -12, 0)
+		b.have:SetPoint("RIGHT", -127, 0)
+		b.note:ClearAllPoints()
+		b.note:SetPoint("RIGHT", -82, 0)
+		b.cost = S.Text(b, "GameFontHighlightSmall")
+		b.cost:SetPoint("RIGHT", -12, 0)
 		b:SetScript("OnClick", function(self)
 			if self.mat and self.mat.herb and ns.HERBS[self.mat.name] then
 				S.Click()
@@ -349,6 +383,16 @@ local function Build()
 			end
 			GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 			GameTooltip:SetItemByID(self.mat.id)
+			local each = ns.Price(self.mat.id)
+			if each then
+				GameTooltip:AddLine(" ")
+				GameTooltip:AddDoubleLine("TSM price each", ns.Money(each), 1, 1, 1, 1, 1, 1)
+				if self.mat.left > 0 then
+					GameTooltip:AddDoubleLine(("To buy the %d left"):format(self.mat.left), ns.Money(each * self.mat.left), 1, 1, 1, 1, 1, 1)
+				end
+			elseif not TSM_API then
+				GameTooltip:AddLine("Install TradeSkillMaster to see what it costs.", unpack(C.dim))
+			end
 			if self.mat.herb and ns.HERBS[self.mat.name] then
 				GameTooltip:AddLine("Click to start the best loop for it.", unpack(C.accent))
 			elseif not self.mat.herb then
@@ -415,7 +459,7 @@ local function Build()
 		end
 
 		local crafts, mats = ns.TrackerTotals()
-		local herbsLeft, totalCrafts = 0, 0
+		local herbsLeft, totalCrafts, cost, priced = 0, 0, 0, false
 		for _, n in pairs(crafts) do
 			totalCrafts = totalCrafts + n
 		end
@@ -431,6 +475,15 @@ local function Build()
 				b.need:SetText(m.need)
 				b.have:SetText(m.have)
 				b:SetNote(done and "done" or tostring(m.left), done and C.good or (m.herb and C.warn or C.dim))
+				local each = ns.Price(m.id)
+				if done then
+					b.cost:SetText("")
+				elseif each then
+					b.cost:SetText(ns.Money(each * m.left))
+					cost, priced = cost + each * m.left, true
+				else
+					b.cost:SetText("|cff9a9ea8-|r")
+				end
 				b.bar:SetColorTexture(unpack(done and C.good or (m.herb and C.warn or C.edge)))
 				local frac = m.need > 0 and math.min(1, m.have / m.need) or 1
 				b.fill:SetWidth(math.max(0.01, (b:GetWidth() - 3) * frac))
@@ -444,12 +497,13 @@ local function Build()
 			end
 		end
 		empty:SetShown(#mats == 0)
+		local buy = priced and ("  ·  %s to buy what's left"):format(ns.Money(cost)) or ""
 		if next(crafts) == nil then
 			summary:SetText("|cff9a9ea8No goals set.|r")
 		elseif herbsLeft == 0 then
-			summary:SetText(("|cff5cd673All herbs gathered.|r  %d crafts to go."):format(totalCrafts))
+			summary:SetText(("|cff5cd673All herbs gathered.|r  %d crafts to go%s"):format(totalCrafts, buy))
 		else
-			summary:SetText(("|cffffc84d%d herbs|r left to gather  ·  %d crafts to go"):format(herbsLeft, totalCrafts))
+			summary:SetText(("|cffffc84d%d herbs|r left to gather  ·  %d crafts to go%s"):format(herbsLeft, totalCrafts, buy))
 		end
 	end
 

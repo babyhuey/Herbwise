@@ -60,6 +60,10 @@ When you have the herbs for an item's goal its row turns green and says **Ready*
 happens while you farm. Only herbs count: vials and the like you buy, so they're left out of Ready and the tooltips. Herbs two items share are handed out down
 the list, so they don't both show ready off the same stack.
 
+With [TradeSkillMaster](https://tradeskillmaster.com) installed, the Gather list has a Cost column: what it would
+take to buy what's still left, at TSM's prices (the vendor price for things like vials, else the auction market
+value, else the lowest buyout), with the total at the bottom. Hover a material for its price each.
+
 Click an item to print what's left to gather for it in chat. Once you've gathered everything for an item, right-click
 it to mark it done: its materials are set aside, and it drops off the gather list. Items that share a herb (Dreamfoil
 goes into the flask, Major Mana Potions and more) then only count what's left after the set-aside, so nothing is
