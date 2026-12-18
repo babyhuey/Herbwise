@@ -109,7 +109,8 @@ Key bindings for the window, the tracker and skipping a stop are under Key Bindi
 ## Data
 
 Spawn points come from [QuestieDB](https://github.com/Questie/QuestieDB)'s WoW Forever database (GPL-3.0).
-Recipes are read from the WoW Forever client's own tables.
+Recipes come from the WoW Forever client's own tables, and Herbwise rereads them from your profession window whenever you
+open it, so a hotfix to reagent counts fixes itself.
 
 ## License
 
