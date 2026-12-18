@@ -18,6 +18,7 @@ Style.lua
 Herbwise.lua
 UI.lua
 Tracker.lua
+NodePrice.lua
 Mini.lua
 Build.lua
 Planner.lua
