@@ -137,11 +137,11 @@ local function ScanCraft()
 end
 
 local f = CreateFrame("Frame")
-f:RegisterEvent("ADDON_LOADED")
-f:RegisterEvent("TRADE_SKILL_SHOW")
-f:RegisterEvent("TRADE_SKILL_UPDATE")
-f:RegisterEvent("CRAFT_SHOW")
-f:RegisterEvent("CRAFT_UPDATE")
+-- Event names differ between clients (Forever has TRADE_SKILL_LIST_UPDATE, not TRADE_SKILL_UPDATE), and registering
+-- one the client doesn't know is an error, so each is tried on its own and the unknown ones skipped.
+for _, event in ipairs({ "ADDON_LOADED", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_UPDATE", "CRAFT_SHOW", "CRAFT_UPDATE" }) do
+	pcall(f.RegisterEvent, f, event)
+end
 local pending = {}
 f:SetScript("OnEvent", function(self, event, arg)
 	if event == "ADDON_LOADED" then
