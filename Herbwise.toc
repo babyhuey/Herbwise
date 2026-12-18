@@ -12,6 +12,7 @@
 Routes.lua
 Spawns.lua
 Recipes.lua
+RecipeSync.lua
 Style.lua
 Herbwise.lua
 UI.lua

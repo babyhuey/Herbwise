@@ -283,16 +283,16 @@ end
 
 -- Crafted item -> its farming loops (the bulk herb's first), from Mastercraft's Forever recipes.
 local ITEMS = {
-	["Flask of Distilled Wisdom"] = { loops = { "ws_icecap", "epl_flask", "bs_flask" }, need = "30 Dreamfoil, 10 Icecap, 1 Black Lotus" },
-	["Greater Cleric's Elixir"] = { loops = { "wpl_tears", "az_lotus" }, need = "3 Arthas' Tears, 1 Purple Lotus" },
-	["Greater Mageblood Elixir"] = { loops = { "swamp", "wpl_tears" }, need = "3 Blindweed, 2 Arthas' Tears" },
-	["Elixir of the Whale"] = { loops = { "fel_whale" }, need = "3 Dreamfoil, 1 Gromsblood" },
-	["Major Mana Potion"] = { loops = { "az_dreamfoil", "ws_icecap" }, need = "3 Dreamfoil, 2 Icecap" },
-	["Major Mender's Potion"] = { loops = { "az_mender" }, need = "3 Dreamfoil, 1 Sungrass, 1 Imbued Vial" },
+	["Flask of Distilled Wisdom"] = { loops = { "ws_icecap", "epl_flask", "bs_flask" }, need = "20 Dreamfoil, 6 Icecap, 1 Black Lotus" },
+	["Greater Cleric's Elixir"] = { loops = { "wpl_tears", "az_lotus" }, need = "2 Arthas' Tears, 1 Purple Lotus" },
+	["Greater Mageblood Elixir"] = { loops = { "swamp", "wpl_tears" }, need = "2 Blindweed, 1 Arthas' Tears" },
+	["Elixir of the Whale"] = { loops = { "fel_whale" }, need = "2 Dreamfoil, 1 Gromsblood" },
+	["Major Mana Potion"] = { loops = { "az_dreamfoil", "ws_icecap" }, need = "2 Dreamfoil, 1 Icecap" },
+	["Major Mender's Potion"] = { loops = { "az_mender" }, need = "2 Dreamfoil, 1 Sungrass, 1 Crystal Vial" },
 	["Greater Fire Protection Potion"] = { loops = { "az_dreamfoil" }, need = "1 Dreamfoil, 1 Elemental Fire (not a herb)" },
 	["Sage's Tea"] = { loops = { "ws_silversage" }, need = "2 Mountain Silversage, 1 Morning Glory Dew (not a herb)" },
 	["Lesser Mana Oil"] = { loops = { "az_lotus" }, need = "1 Purple Lotus, 1 Dream Dust (not a herb)" },
-	["Elixir of Greater Fortitude"] = { loops = { "hint_sungrass", "az_mender" }, need = "4 Sungrass, 1 Crystal Vial" },
+	["Elixir of Greater Fortitude"] = { loops = { "hint_sungrass", "az_mender" }, need = "3 Sungrass, 1 Crystal Vial" },
 	["Greater Mana Potion"] = { loops = { "swamp_gmp" }, need = "1 Khadgar's Whisker, 1 Goldthorn" },
 }
 for herb, keys in pairs(HERBS) do
