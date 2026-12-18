@@ -5,6 +5,7 @@
 ## Version: @project-version@
 ## OptionalDeps: ShortestPathForever
 ## SavedVariablesPerCharacter: HerbwiseDB
+## X-Curse-Project-ID: 1884870
 ## IconTexture: Interface\Icons\INV_Misc_Herb_Dreamfoil
 ## X-License: GPL-3.0-or-later
 ## X-Website: https://github.com/babyhuey/Herbwise
